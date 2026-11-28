@@ -4,23 +4,23 @@
 04 00100 delta    _..
 05 00101 echo     .
 06 00110 foxtrot  .._.
-07 00111 golf     __.
+07 00111 golf     _ _.
 08 01000 hotel    ....
 09 01001 india    ..
-10 01010 juliet   .___
+10 01010 juliet   ._ _ _
 11 01011 kilo     _._
 12 01100 lima     ._..
-13 01101 mike     __
+13 01101 mike     _ _
 14 01110 november _.
-15 01111 oscar    ___
-16 10000 papa     .__.
-17 10001 quebec   __._
+15 01111 oscar    _ _ _
+16 10000 papa     ._ _.
+17 10001 quebec   _ _._
 18 10010 romeo    ._.
 19 10011 sierra   ...
 20 10100 tango    _
 21 10101 uniform  .._
 22 10110 victor   ..._
-23 10111 whiskey  .__
+23 10111 whiskey  ._ _
 24 11000 xray     _.._
-25 11001 yankee   _.__
-26 11010 zulu     __..
+25 11001 yankee   _._ _
+26 11010 zulu     _ _..
