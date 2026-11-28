@@ -1,26 +1,26 @@
-00001 alpha
-00010 bravo
-00011 charlie
-00100 delta
-00101 echo
-00110 foxtrot
-00111 golf
-01000 hotel
-01001 india
-01010 juliet
-01011 kilo
-01100 lima
-01101 mike
-01110 november
-01111 oscar
-10000 papa
-10001 quebec
-10010 romeo
-10011 sierra
-10100 tango
-10101 uniform
-10110 victor
-10111 whiskey
-11000 xray
-11001 yankee
-11010 zulu
+01 00001 alpha   
+02 00010 bravo   
+03 00011 charlie 
+04 00100 delta   
+05 00101 echo    
+06 00110 foxtrot 
+07 00111 golf    
+08 01000 hotel   
+09 01001 india   
+10 01010 juliet  
+11 01011 kilo    
+12 01100 lima    
+13 01101 mike    
+14 01110 november
+15 01111 oscar   
+16 10000 papa    
+17 10001 quebec  
+18 10010 romeo   
+19 10011 sierra  
+20 10100 tango   
+21 10101 uniform 
+22 10110 victor  
+23 10111 whiskey 
+24 11000 xray    
+25 11001 yankee  
+26 11010 zulu    

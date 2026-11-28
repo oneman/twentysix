@@ -1,26 +1,26 @@
-00001 alpha 0x1e
-00010 bravo 0x30
-00011 charlie 0x2e
-00100 delta 0x20
-00101 echo 0x12
-00110 foxtrot 0x21
-00111 golf 0x22
-01000 hotel 0x23
-01001 india 0x17
-01010 juliet 0x24
-01011 kilo 0x25
-01100 lima 0x26
-01101 mike 0x32
-01110 november 0x31
-01111 oscar 0x18
-10000 papa 0x19
-10001 quebec 0x10
-10010 romeo 0x13
-10011 sierra 0x1f
-10100 tango 0x14
-10101 uniform 0x16
-10110 victor 0x2f
-10111 whiskey 0x11
-11000 xray 0x2d
-11001 yankee 0x15
-11010 zulu 0x2c
+01 00001 alpha    0x1e
+02 00010 bravo    0x30
+03 00011 charlie  0x2e
+04 00100 delta    0x20
+05 00101 echo     0x12
+06 00110 foxtrot  0x21
+07 00111 golf     0x22
+08 01000 hotel    0x23
+09 01001 india    0x17
+10 01010 juliet   0x24
+11 01011 kilo     0x25
+12 01100 lima     0x26
+13 01101 mike     0x32
+14 01110 november 0x31
+15 01111 oscar    0x18
+16 10000 papa     0x19
+17 10001 quebec   0x10
+18 10010 romeo    0x13
+19 10011 sierra   0x1f
+20 10100 tango    0x14
+21 10101 uniform  0x16
+22 10110 victor   0x2f
+23 10111 whiskey  0x11
+24 11000 xray     0x2d
+25 11001 yankee   0x15
+26 11010 zulu     0x2c

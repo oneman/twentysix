@@ -1,26 +1,26 @@
-00001 alpha ._
-00010 bravo _...
-00011 charlie _._.
-00100 delta _..
-00101 echo .
-00110 foxtrot .._.
-00111 golf __.
-01000 hotel ....
-01001 india ..
-01010 juliet .___
-01011 kilo _._
-01100 lima ._..
-01101 mike __
-01110 november _.
-01111 oscar ___
-10000 papa .__.
-10001 quebec __._
-10010 romeo ._.
-10011 sierra ...
-10100 tango _
-10101 uniform .._
-10110 victor ..._
-10111 whiskey .__
-11000 xray _.._
-11001 yankee _.__
-11010 zulu __..
+01 00001 alpha    ._
+02 00010 bravo    _...
+03 00011 charlie  _._.
+04 00100 delta    _..
+05 00101 echo     .
+06 00110 foxtrot  .._.
+07 00111 golf     __.
+08 01000 hotel    ....
+09 01001 india    ..
+10 01010 juliet   .___
+11 01011 kilo     _._
+12 01100 lima     ._..
+13 01101 mike     __
+14 01110 november _.
+15 01111 oscar    ___
+16 10000 papa     .__.
+17 10001 quebec   __._
+18 10010 romeo    ._.
+19 10011 sierra   ...
+20 10100 tango    _
+21 10101 uniform  .._
+22 10110 victor   ..._
+23 10111 whiskey  .__
+24 11000 xray     _.._
+25 11001 yankee   _.__
+26 11010 zulu     __..
