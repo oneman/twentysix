@@ -480,8 +480,8 @@ static void write_infographic(const char *out)
              buf, 3, u * 2 > umax ? WHITE : INK);
       }
     y += GRID * cs + 20;
-    text(cx, y, "row 0: ascenders. rows 1-4: x-height.", 3, MUTED);
-    text(cx, y + 24, "g j p q y sit high to fit tails.", 3, MUTED);
+    text(cx, y, "rows 0-1: ascenders. rows 2-4: x-height.", 3, MUTED);
+    text(cx, y + 24, "g is the a flipped top to bottom.", 3, MUTED);
     y += 24 + 15;
   }
   if (y > ymax)
