@@ -14,3 +14,36 @@ The 5x5 letters live in src/letters.h. Build and regenerate everything with:
 
 This writes png/5x5/<letter>.png (native 5x5), png/scaled/<letter>.png (20x),
 png/infographic.png and doc/letters5x5.txt.
+
+The telephone
+-------------
+
+telephone passes a string through every table and back, like the kids'
+game of telephone with very good equipment:
+
+    keyboard scancodes (PS/2 set 1) -> ascii -> words made only of the 26
+    lowercase letters -> morse (heard through PipeWire) -> nato -> drawing
+    instructions for each letter -> 5x5 pixels -> words -> text
+
+Each stage is made only from the one before it, so the text at the end
+shows that nothing was lost. It needs only libpipewire-0.3 and libxcb:
+
+    make telephone
+    ./telephone "Hello, World 42!"      window + morse audio
+    ./telephone -t -s "Hello"           stages as text, no sound
+    ./telephone -t -o sos.wav sos       also write the morse to a WAV
+    ./telephone                         empty window, type into it
+    make check                          verify the tables
+
+The tables it uses are generated from doc/ by tools/mktable.awk:
+
+    doc/ascii_words.txt   every printable ascii character as lowercase
+                          words, with its US-layout set 1 scancode
+                          (+ means shift). Upper case is "capital" then the
+                          letter; each character becomes one word.
+    doc/alpha_strokes.txt pen strokes that draw each 5x5 letter: points are
+                          "xy" (column, row), "-" joins them into a line and
+                          a space lifts the pen. In the drawing stage they
+                          are spelled out, e.g. "down one zero line three
+                          zero up".
+    doc/alpha_morse.txt, doc/alpha_ps2_set1.txt (and alpha.txt for nato)

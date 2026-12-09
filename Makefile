@@ -2,13 +2,32 @@ CC ?= cc
 CFLAGS ?= -O2 -Wall -Wextra -std=c99
 LDLIBS = -lz
 
-all: twentysix
+TEL_CFLAGS := $(shell pkg-config --cflags libpipewire-0.3 xcb)
+TEL_LIBS   := $(shell pkg-config --libs libpipewire-0.3 xcb) -lm
+
+TABLES = doc/alpha_morse.txt doc/alpha_ps2_set1.txt doc/alpha_strokes.txt \
+         doc/ascii_words.txt
+
+TEL_SRC = src/telephone.c src/pipeline.c src/audio.c src/window.c
+TEL_HDR = src/pipeline.h src/audio.h src/window.h src/letters.h src/table.h
+
+all: twentysix telephone
 	./twentysix .
 
 twentysix: src/twentysix.c src/png.c src/png.h src/letters.h
 	$(CC) $(CFLAGS) -o $@ src/twentysix.c src/png.c $(LDLIBS)
 
-clean:
-	rm -f twentysix
+# the C program's tables are generated from the doc/ lookup files
+src/table.h: tools/mktable.awk $(TABLES)
+	awk -f tools/mktable.awk $(TABLES) > $@
 
-.PHONY: all clean
+telephone: $(TEL_SRC) $(TEL_HDR)
+	$(CC) $(CFLAGS) -D_DEFAULT_SOURCE $(TEL_CFLAGS) -o $@ $(TEL_SRC) $(TEL_LIBS)
+
+check: telephone
+	./telephone -c
+
+clean:
+	rm -f twentysix telephone src/table.h
+
+.PHONY: all check clean
