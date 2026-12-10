@@ -95,3 +95,54 @@ bytes above 127) separates runs and is turned to a space by -f.
 
 src/isword.c has isword(char *str, size_t len): 0 for not a word, 1 for
 a single letter, or the length 2-25 of the proper word at str.
+
+The 26 variable prime polynomial
+--------------------------------
+
+Jones, Sato, Wada and Wiens (1976) wrote down a polynomial in the 26
+letters a..z whose positive values, as the letters range over the
+nonnegative integers, are exactly the primes:
+
+    P = (k+2)(1 - B1^2 - B2^2 - ... - B14^2)
+
+Each bracket B1..B14 is one equation of their Theorem 2.12; when all 14
+are 0, P is the prime k+2, and otherwise P <= 0. Picking letters at
+random never gives a prime: the proof is a recipe for the one point that
+does. primegen26() in src/primegen26.c follows that recipe for any k:
+Wilson's theorem gives g ((N-1)! + 1 = N(g+1) exactly when N = k+2 is
+prime), a binomial trick gives h, j, p, q, w, z, and the rest are
+solutions of Pell equations chosen as in the paper's proof.
+
+    make primegen26           (needs GMP)
+    ./primegen26              the primes 2..100, each made as a value of P
+    ./primegen26 -v 2 151     a line for every N, composites included
+    ./primegen26 -w 7         the 26 numbers and 14 brackets for N = 7
+    ./primegen26 -r 100000    P at random points: never positive
+    ./primegen26 -e a b ... z P at 26 numbers you choose
+    ./primegen26 -t           self test
+
+The catch is size. Already for the prime 2, a has 56 digits (the values
+match Eric Zheng's explicit solution) and u has about 2^560 digits; for
+the prime 3, a has about 2^3885 bits and u is about 2^2^2^3894. So
+primegen26 computes each letter exactly only when it fits (-b, default
+2^26 bits), and every letter modulo four random 62 bit primes M; a
+tower of moduli gets a mod M without ever writing a or e down. Brackets
+made only of exact letters are checked exactly, the rest modulo every M.
+For a prime N, P = N; for a composite N only B2 (Wilson) fails and P =
+N(1 - B2^2), computed exactly and always negative.
+
+z = p^(K+1) must be exact, and it has about 2K^3 log2(4K) bits for
+N = K+1, so the default limit stops at N = 154 (36 primes, up to 151, in 90
+seconds). -b 28 reaches about N = 240.
+
+primegen26x shows it all in an X window (needs libxcb too):
+
+    make primegen26x
+    ./primegen26x 7           left/right change N, n jumps to the next
+                              prime, space sweeps N upwards, up/down
+                              picks a letter and +/- changes it (and
+                              the brackets it breaks turn red), r tries
+                              random points, q quits
+
+Each letter's size is drawn on a tower scale where one gridline is one
+more 2^ in front.
