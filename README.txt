@@ -47,3 +47,24 @@ The tables it uses are generated from doc/ by tools/mktable.awk:
                           are spelled out, e.g. "down one zero line three
                           zero up".
     doc/alpha_morse.txt, doc/alpha_ps2_set1.txt (and alpha.txt for nato)
+
+The primes
+----------
+
+primes lists every prime from 3, the first odd prime, up to 2^26,
+4205260800 or 2^32 (inclusive), one per line:
+
+    make primes
+    ./primes                  up to 2^26 (also: ./primes 26, ./primes 2^26)
+    ./primes 4205260800       up to 4205260800
+    ./primes 32               up to 2^32 (also: ./primes 2^32)
+    ./primes -c 32            only the count
+
+It is a segmented sieve over the odd numbers, so it needs under 1 MB of
+memory and a few seconds even at 2^32. The counts are
+
+    2^26          3957808 primes, the largest 67108859
+    4205260800  199234206 primes, the largest 4205260799
+    2^32        203280220 primes, the largest 4294967291
+
+and the full list up to 2^32 is about 2.2 GB of text.

@@ -11,7 +11,7 @@ TABLES = doc/alpha_morse.txt doc/alpha_ps2_set1.txt doc/alpha_strokes.txt \
 TEL_SRC = src/telephone.c src/pipeline.c src/audio.c src/window.c
 TEL_HDR = src/pipeline.h src/audio.h src/window.h src/letters.h src/table.h
 
-all: twentysix telephone
+all: twentysix telephone primes
 	./twentysix .
 
 twentysix: src/twentysix.c src/png.c src/png.h src/letters.h
@@ -24,10 +24,13 @@ src/table.h: tools/mktable.awk $(TABLES)
 telephone: $(TEL_SRC) $(TEL_HDR)
 	$(CC) $(CFLAGS) -D_DEFAULT_SOURCE $(TEL_CFLAGS) -o $@ $(TEL_SRC) $(TEL_LIBS)
 
+primes: src/primes.c
+	$(CC) $(CFLAGS) -o $@ src/primes.c
+
 check: telephone
 	./telephone -c
 
 clean:
-	rm -f twentysix telephone src/table.h
+	rm -f twentysix telephone primes src/table.h
 
 .PHONY: all check clean
