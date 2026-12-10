@@ -68,3 +68,30 @@ memory and a few seconds even at 2^32. The counts are
     2^32        203280220 primes, the largest 4294967291
 
 and the full list up to 2^32 is about 2.2 GB of text.
+
+Proper words
+------------
+
+ASCII has three types of graphical character: 26 letters (isalpha, in
+either case), 10 digits (isdigit) and 32 dodads, also called punctuation
+(ispunct). proper cuts text into runs of one type:
+
+    proper word              2 to 25 letters, terminated by any nonletter
+    single letter            1 letter alone
+    abominable letteration   26 or more letters
+    proper number            a sequence of digits
+    proper marking           a sequence of punctuation
+    proper spacing           a sequence of spaces and newlines
+
+    make proper
+    ./proper file.txt         count each type (or read stdin)
+    ./proper -w file.txt      only the proper words, one per line
+    ./proper -nm -f file.txt  only numbers and markings, as the input was
+                              laid out, everything else turned to spaces
+
+The selections are -w words, -n numbers, -m markings, -l single letters
+and -a abominable letterations. Any other byte (tab, carriage return,
+bytes above 127) separates runs and is turned to a space by -f.
+
+src/isword.c has isword(char *str, size_t len): 0 for not a word, 1 for
+a single letter, or the length 2-25 of the proper word at str.
