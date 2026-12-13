@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "digits.h"
+
 #define MARGIN 16
 #define PI 3.14159265358979323846
 
@@ -52,6 +54,23 @@ static inline int fx_open(const char *prog, const char *title)
     return 1;
   }
   return 0;
+}
+
+/* big digits from digits.h, each cell a scale x scale square; other
+ * characters leave a gap. Returns the width drawn. */
+static inline int fx_bigw(const char *s, int scale) { return (int)strlen(s) * 6 * scale - scale; }
+
+static inline int fx_big(int x, int y, int scale, const char *s, unsigned rgb)
+{
+  int x0 = x, r, c;
+  for (; *s; s++, x += 6 * scale) {
+    if (*s < '0' || *s > '9') continue;
+    for (r = 0; r < 7; r++)
+      for (c = 0; c < 5; c++)
+        if (DIGITS[*s - '0'][r] >> (4 - c) & 1)
+          fw_fill(x + c * scale, y + r * scale, scale - (scale > 3), scale - (scale > 3), rgb);
+  }
+  return x - x0;
 }
 
 #endif

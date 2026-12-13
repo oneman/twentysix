@@ -99,7 +99,7 @@ a single letter, or the length 2-25 of the proper word at str.
 Facts about 26
 --------------
 
-doc/facts.txt lists 46 facts about 26. Each fact N comes with a program
+doc/facts.txt lists 55 facts about 26. Each fact N comes with a program
 that shows it as text (src/factNN.c) and one that shows it in an X window
 through xcb (src/factNNx.c):
 
@@ -154,10 +154,19 @@ through xcb (src/factNNx.c):
     ./fact44  ./fact44x       Mars launch windows every 26 months
     ./fact45  ./fact45x       26, k zeros, 3 is prime for k = 0 2 3 5 14 26 ...
     ./fact46  ./fact46x       45 degree steps reach 26 directions in 3D
+    ./fact47  ./fact47x       2 x 13 and 2 x 31 use 1, 2, 3 once each
+    ./fact48  ./fact48x       26 = 222 in base 3
+    ./fact49  ./fact49x       there are 26 minimal primes
+    ./fact50  ./fact50x       no twin primes between 26^2 and 28^2
+    ./fact51  ./fact51x       the 10th semiprime 26 is below the 10th prime
+    ./fact52  ./fact52x       the divisors of 26 multiply to 676
+    ./fact53  ./fact53x       n x reverse(n) + 1 is prime for 24, 25, 26
+    ./fact54  ./fact54x       26 of the first 100 primes end in 3
+    ./fact55  ./fact55x       sum n^3 / 2^n = 26
 
 fact01 N and fact01x N show the first prime gap of size N instead, and
 fact02 N and fact02x N the sum of the first N odd primes, and fact03 N
-and fact03x N the Nth semiprime. Facts 4 to 46 that take a number:
+and fact03x N the Nth semiprime. Facts 4 to 55 that take a number:
 
     fact04 N   search up to N instead of 10^7 (to 10^18)
     fact05 N   the divisors, sigma, aliquot sum, kind and phi of N
@@ -196,11 +205,42 @@ and fact03x N the Nth semiprime. Facts 4 to 46 that take a number:
     fact44 N   the launch windows up to the year N
     fact45 N   26, k zeros, 3 for k from 0 to N (to 300)
     fact46 N   the directions for steps of N degrees (N divides 90)
+    fact47 N   the prime factors of N and their digits (2 to 10^12)
+    fact48 N   every number of three equal prime digits up to N (to 10^7)
+    fact49 N   how many primes up to N hold each minimal prime (to 10^8)
+    fact50 N   the n up to N with the fewest twins (to 10^4)
+    fact51 N   the Nth prime and semiprime (to 10^6)
+    fact52 N   every such number up to N (to 10^5)
+    fact53 N   the runs of three up to N (to 10^6, about a minute)
+    fact54 N   the last digits of the first N primes (to 10^7)
+    fact55 N   sum n^N / 2^n as twice a Fubini number (1 to 18)
 
-The window programs fact30x to fact46x take the same N where it fits
+The window programs fact30x to fact55x take the same N where it fits
 (fact41x, fact42x and fact43x as above, fact44x the Nth window, fact45x
-the k to write out, fact46x the step); fact40x takes none.
+the k to write out, fact46x the step, fact48x the Nth such number,
+fact49x the first prime from N made of 0 1 4 6 8 9, fact54x 10 x N
+primes, fact55x the power); fact40x takes none.
 
 In the windows, left and right step through N where there is one, the
 help line under the title names any other keys, and escape or q quits.
 doc/facts-candidates.txt keeps the facts that have no program yet.
+
+The movie
+---------
+
+reel (src/reel.c) runs each window program, films it, presses right a
+couple of times to show more examples, and joins the pictures into one
+movie with ffmpeg: an opening card, every fact sliding in after the
+last, its examples fading one into the next, and a closing card, with a
+thin bar along the bottom for how far along it is.
+
+    make movie                build the facts and reel and make
+                              twentysix.mp4 in 4K (3840 x 2160)
+    sh tools/movie.sh -s 1    the same at 1280 x 720, much faster
+    ./reel 26 47 49           only those facts (needs an X display)
+
+tools/movie.sh starts a hidden X server (Xvfb) when there is no
+DISPLAY. reel's options: -o file (- for raw rgb24 on stdout), -s scale
+1 to 4 (3 is 4K), -n examples per fact (2), -t pace (2 is half speed),
+-r frames per second (30), -p dir to keep each picture as a .ppm. It
+needs ffmpeg, and Xvfb for tools/movie.sh.

@@ -11,19 +11,20 @@ TABLES = doc/alpha_morse.txt doc/alpha_ps2_set1.txt doc/alpha_strokes.txt \
 TEL_SRC = src/telephone.c src/pipeline.c src/audio.c src/window.c
 TEL_HDR = src/pipeline.h src/audio.h src/window.h src/letters.h src/table.h
 
-# facts 4 to 46 are each one source file (plus src/factwin.c for the windows)
+# facts 4 to 55 are each one source file (plus src/factwin.c for the windows)
 NEWFACTS  = fact04 fact05 fact06 fact07 fact08 fact09 fact10 fact11 fact12 \
             fact13 fact14 fact15 fact16 fact17 fact18 fact19 fact20 fact21 \
             fact22 fact23 fact24 fact25 fact26 fact27 fact28 fact29 \
             fact30 fact31 fact32 fact33 fact34 fact35 fact36 fact37 fact38 \
-            fact39 fact40 fact41 fact42 fact43 fact44 fact45 fact46
+            fact39 fact40 fact41 fact42 fact43 fact44 fact45 fact46 \
+            fact47 fact48 fact49 fact50 fact51 fact52 fact53 fact54 fact55
 NEWFACTSX = $(NEWFACTS:=x)
 FACTS  = fact01 fact02 fact03 $(NEWFACTS)
 FACTSX = fact01x fact02x fact03x $(NEWFACTSX)
 XCB_CFLAGS := $(shell pkg-config --cflags xcb)
 XCB_LIBS   := $(shell pkg-config --libs xcb)
 
-all: twentysix telephone primes proper facts
+all: twentysix telephone primes proper facts reel
 	./twentysix .
 
 twentysix: src/twentysix.c src/png.c src/png.h src/letters.h
@@ -69,11 +70,20 @@ $(NEWFACTS): %: src/%.c
 $(NEWFACTSX): %: src/%.c src/factwin.c src/factwin.h
 	$(CC) $(CFLAGS) $(XCB_CFLAGS) -o $@ $< src/factwin.c $(XCB_LIBS) -lm
 
-# the headers some of facts 30 to 46 share
+# the headers some of facts 30 to 55 share
 fact30x fact31x fact32x fact33x fact34x fact35x fact36x fact37x \
-fact38x fact39x fact40x fact41x fact42x fact43x fact44x fact45x fact46x: src/factx.h
+fact38x fact39x fact40x fact41x fact42x fact43x fact44x fact45x fact46x \
+fact47x fact48x fact49x fact50x fact51x fact52x fact53x fact54x fact55x: src/factx.h src/digits.h
 fact31 fact31x: src/hexagram.h
 fact45 fact45x: src/bigmr.h
+
+# the movie: films every factNNx and writes twentysix.mp4 (needs ffmpeg);
+# tools/movie.sh runs it on Xvfb when there is no display
+reel: src/reel.c src/letters.h src/digits.h
+	$(CC) $(CFLAGS) $(XCB_CFLAGS) -o $@ src/reel.c $(XCB_LIBS)
+
+movie: facts reel
+	sh tools/movie.sh
 
 check: telephone proper check-facts
 	./telephone -c
@@ -84,6 +94,6 @@ check-facts: $(FACTS)
 	for f in $(FACTS); do ./$$f -c || { echo "$$f: fact does not hold"; exit 1; }; done
 
 clean:
-	rm -f twentysix telephone primes proper $(FACTS) $(FACTSX) src/table.h
+	rm -f twentysix telephone primes proper reel $(FACTS) $(FACTSX) src/table.h
 
-.PHONY: all facts check check-facts clean
+.PHONY: all facts movie check check-facts clean
