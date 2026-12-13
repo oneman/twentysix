@@ -95,3 +95,21 @@ bytes above 127) separates runs and is turned to a space by -f.
 
 src/isword.c has isword(char *str, size_t len): 0 for not a word, 1 for
 a single letter, or the length 2-25 of the proper word at str.
+
+Facts about 26
+--------------
+
+doc/facts.txt lists facts about 26. Each fact N comes with a program that
+shows it as text (src/factNN.c) and one that shows it in an X window
+through xcb (src/factNNx.c):
+
+    make facts                build them all (needs only libxcb)
+    ./fact01                  26 is in the middle of the first prime gap
+    ./fact01x                 of size 5 between primes 9 and 10
+    ./fact02                  26 is the sum of the first four odd primes
+    ./fact02x
+    ./fact01 -c               check a fact: exit 0 if it holds
+
+fact01 N and fact01x N show the first prime gap of size N instead, and
+fact02 N and fact02x N the sum of the first N odd primes. In the windows,
+left and right step through N and escape quits.
