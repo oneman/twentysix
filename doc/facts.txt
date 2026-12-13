@@ -541,3 +541,39 @@ src/factwin.c. Many of them take a number N too, as README.txt lists.
    ties allowed: 2, 6, 26, 150, 1082 for k = 1 to 5. Three runners have
    6 finishes with no tie, 6 with two tied and 1 with all three tied: 13
    (sources: Prime Curios; OEIS A000670).
+
+
+26 in the OEIS
+==============
+
+The On-Line Encyclopedia of Integer Sequences has a page for 26
+(https://oeis.org/wiki/26) that lists these sequences.
+
+Sequences 26 is in:
+
+   A005843   the even numbers
+   A002808   the composite numbers
+   A001358   the semiprimes, where 26 is the 10th (facts 3 and 51)
+   A005117   the squarefree numbers
+   A001481   the sums of two squares, 26 = 1^2 + 5^2 (fact 7)
+   A000085   the number of Young tableaux with n cells
+
+Sequences made from 26:
+
+   A252994   the multiples of 26
+   A021030   the digits of 1/26 (fact 34)
+   A255185   the 26-gonal numbers
+   A033479   the 3x + 1 sequence from 9, which passes through 26
+   A259207   the 5x + 1 sequence from 5
+   A010481   the digits of the square root of 26
+   A010598   the digits of the cube root of 26
+   A011021   the digits of the fourth root of 26
+   A011111   the digits of the fifth root of 26
+   A016649   the digits of the natural logarithm of 26
+   A152564   the digits of the base-3 logarithm of 26
+   A089081   the 26th powers
+
+Sequences the facts above already cite:
+
+   A071062   the 26 minimal primes (fact 49)
+   A000670   the Fubini numbers, where 2 x 13 = 26 (fact 55)
