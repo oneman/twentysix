@@ -2,35 +2,10 @@ Candidate facts about 26
 ========================
 
 Facts that could join doc/facts.txt as numbered facts with their own
-programs. Nothing here has a program yet. Facts 4 to 29 of doc/facts.txt
-came from this list and are not repeated here. Nothing from pop culture.
-Each one says how it was checked: "computed" means a small program
-confirmed it, "source" gives where the number comes from.
-
-
-Numbers
--------
-
-h. 26 = 3^3 - 1^3, a difference of two cubes.
-   (computed)
-
-i. In the six pointed star (two triangles) with the numbers 1 to 12 at
-   its 12 points and crossings, if every one of the 6 lines of 4 numbers
-   has the same sum, the sum is 26: each number is on 2 lines, so the
-   sum is 2 x 78 / 6, and such arrangements exist.
-   (computed)
-
-
-Close to 26 (rounded, if you want them)
----------------------------------------
-
-y. The Sun is about 26,700 light years from the black hole at the
-   center of the Milky Way (8178 parsecs).
-   (source: GRAVITY Collaboration 2019, https://arxiv.org/abs/1904.05721)
-
-z. Mars comes round to the same place relative to Earth about every
-   26 months (780 days), which spaces out launch windows to Mars.
-   (source: astronomy references)
+programs. Nothing here has a program yet. Facts 4 to 31, 43 and 44 of
+doc/facts.txt came from this list and are not repeated here. Nothing
+from pop culture. Each one says how it was checked: "computed" means a
+small program confirmed it, "source" gives where the number comes from.
 
 
 From Prime Curios! (https://t5k.org/curios/page.php/26.html)

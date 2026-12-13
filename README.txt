@@ -99,7 +99,7 @@ a single letter, or the length 2-25 of the proper word at str.
 Facts about 26
 --------------
 
-doc/facts.txt lists 29 facts about 26. Each fact N comes with a program
+doc/facts.txt lists 46 facts about 26. Each fact N comes with a program
 that shows it as text (src/factNN.c) and one that shows it in an X window
 through xcb (src/factNNx.c):
 
@@ -137,10 +137,27 @@ through xcb (src/factNNx.c):
     ./fact27  ./fact27x       26 bones in a foot, 26 in the spine
     ./fact28  ./fact28x       time zones span 26 hours, UTC-12 to UTC+14
     ./fact29  ./fact29x       column labels: bijective base 26
+    ./fact30  ./fact30x       26 = 3^3 - 1^3
+    ./fact31  ./fact31x       the magic hexagram's lines all add to 26
+    ./fact32  ./fact32x       10^2 + 24^2 = 26^2
+    ./fact33  ./fact33x       26 is the 11th Ulam number
+    ./fact34  ./fact34x       1/26 repeats 384615
+    ./fact35  ./fact35x       26 reaches 1 in 10 Collatz steps
+    ./fact36  ./fact36x       2^26 - 1 = 3 x 2731 x 8191
+    ./fact37  ./fact37x       the 26th prime is 101
+    ./fact38  ./fact38x       no compass and straightedge 26-gon
+    ./fact39  ./fact39x       two groups of order 26: Z26 and D13
+    ./fact40  ./fact40x       heterotic strings: 26 = 10 + 16
+    ./fact41  ./fact41x       magnesium-26 and the age of the first rocks
+    ./fact42  ./fact42x       iron's 6.4 keV line and black hole spin
+    ./fact43  ./fact43x       the Sun is 26,700 light-years from Sgr A*
+    ./fact44  ./fact44x       Mars launch windows every 26 months
+    ./fact45  ./fact45x       26, k zeros, 3 is prime for k = 0 2 3 5 14 26 ...
+    ./fact46  ./fact46x       45 degree steps reach 26 directions in 3D
 
 fact01 N and fact01x N show the first prime gap of size N instead, and
 fact02 N and fact02x N the sum of the first N odd primes, and fact03 N
-and fact03x N the Nth semiprime. Facts 4 to 29 that take a number:
+and fact03x N the Nth semiprime. Facts 4 to 46 that take a number:
 
     fact04 N   search up to N instead of 10^7 (to 10^18)
     fact05 N   the divisors, sigma, aliquot sum, kind and phi of N
@@ -163,6 +180,26 @@ and fact03x N the Nth semiprime. Facts 4 to 29 that take a number:
     fact25 N   the synthetic test with a period of N seconds
     fact28 N   shows the clock and date at each offset at N:00 UTC (0 to 23)
     fact29 N   gives the label of column N, or the number of a label like AA
+    fact30 N   every way to write N as a difference of two cubes (to 10^12)
+    fact31 N   the Nth of the 80 different star arrangements
+    fact32 N   every right triangle with whole sides and hypotenuse N
+    fact33 N   the first N Ulam numbers (to 10000)
+    fact34 N   the long division of 1/N (2 to 10^6)
+    fact35 N   the Collatz path from N (to 10^15)
+    fact36 N   factors 2^N - 1 (1 to 64)
+    fact37 N   the Nth prime (to 10^7)
+    fact38 N   whether the regular N-gon can be drawn (3 to 10^9)
+    fact39 N   the two groups of order 2N for an odd prime N
+    fact41 N   the isochron of a rock formed N thousand years after the first
+    fact42 N   adds spin N/1000 to the table
+    fact43 N   N parsecs in light-years
+    fact44 N   the launch windows up to the year N
+    fact45 N   26, k zeros, 3 for k from 0 to N (to 300)
+    fact46 N   the directions for steps of N degrees (N divides 90)
+
+The window programs fact30x to fact46x take the same N where it fits
+(fact41x, fact42x and fact43x as above, fact44x the Nth window, fact45x
+the k to write out, fact46x the step); fact40x takes none.
 
 In the windows, left and right step through N where there is one, the
 help line under the title names any other keys, and escape or q quits.
