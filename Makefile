@@ -11,8 +11,8 @@ TABLES = doc/alpha_morse.txt doc/alpha_ps2_set1.txt doc/alpha_strokes.txt \
 TEL_SRC = src/telephone.c src/pipeline.c src/audio.c src/window.c
 TEL_HDR = src/pipeline.h src/audio.h src/window.h src/letters.h src/table.h
 
-FACTS  = fact01 fact02
-FACTSX = fact01x fact02x
+FACTS  = fact01 fact02 fact03
+FACTSX = fact01x fact02x fact03x
 XCB_CFLAGS := $(shell pkg-config --cflags xcb)
 XCB_LIBS   := $(shell pkg-config --libs xcb)
 
@@ -49,6 +49,12 @@ fact02: src/fact02.c
 
 fact02x: src/fact02x.c src/letters.h src/factwin.c src/factwin.h
 	$(CC) $(CFLAGS) $(XCB_CFLAGS) -o $@ src/fact02x.c src/factwin.c $(XCB_LIBS)
+
+fact03: src/fact03.c
+	$(CC) $(CFLAGS) -o $@ src/fact03.c
+
+fact03x: src/fact03x.c src/factwin.c src/factwin.h
+	$(CC) $(CFLAGS) $(XCB_CFLAGS) -o $@ src/fact03x.c src/factwin.c $(XCB_LIBS)
 
 check: telephone proper $(FACTS)
 	./telephone -c

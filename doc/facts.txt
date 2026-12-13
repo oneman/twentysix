@@ -23,3 +23,8 @@ holds. The window programs need only libxcb; they share src/factwin.c.
 
    3 + 5 + 7 + 11 = 26, so the alphabet cuts into runs of 3, 5, 7 and 11
    letters: abc defgh ijklmno pqrstuvwxyz.
+
+3. 26 is the 10th semiprime.
+
+   A semiprime is a product of two primes, the same prime twice included.
+   The first ten are 4 6 9 10 14 15 21 22 25 26, and 26 = 2 x 13.
