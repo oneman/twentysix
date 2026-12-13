@@ -63,6 +63,53 @@ void fw_text(int x, int y, const char *s, unsigned rgb)
   }
 }
 
+static void width(int t)
+{
+  uint32_t v[2] = { t > 1 ? t : 0, XCB_CAP_STYLE_ROUND };
+  xcb_change_gc(X.c, X.gc, XCB_GC_LINE_WIDTH | XCB_GC_CAP_STYLE, v);
+}
+
+void fw_line(int x0, int y0, int x1, int y1, int t, unsigned rgb)
+{
+  xcb_point_t p[2] = { { x0, y0 }, { x1, y1 } };
+  color(rgb);
+  width(t);
+  xcb_poly_line(X.c, XCB_COORD_MODE_ORIGIN, X.pix, X.gc, 2, p);
+}
+
+void fw_arc(int cx, int cy, int r, int a0, int a1, int t, unsigned rgb)
+{
+  xcb_arc_t a = { cx - r, cy - r, 2 * r, 2 * r, a0 * 64, (a1 - a0) * 64 };
+  if (r <= 0) return;
+  color(rgb);
+  width(t);
+  xcb_poly_arc(X.c, X.pix, X.gc, 1, &a);
+}
+
+void fw_circle(int cx, int cy, int r, int t, unsigned rgb)
+{
+  fw_arc(cx, cy, r, 0, 360, t, rgb);
+}
+
+void fw_disc(int cx, int cy, int r, unsigned rgb)
+{
+  xcb_arc_t a = { cx - r, cy - r, 2 * r, 2 * r, 0, 360 * 64 };
+  if (r <= 0) return;
+  color(rgb);
+  xcb_poly_fill_arc(X.c, X.pix, X.gc, 1, &a);
+}
+
+void fw_poly(const int *xy, int n, unsigned rgb)
+{
+  xcb_point_t p[64];
+  int i;
+  if (n < 3) return;
+  if (n > 64) n = 64;
+  for (i = 0; i < n; i++) { p[i].x = xy[2 * i]; p[i].y = xy[2 * i + 1]; }
+  color(rgb);
+  xcb_fill_poly(X.c, X.pix, X.gc, XCB_POLY_SHAPE_COMPLEX, XCB_COORD_MODE_ORIGIN, n, p);
+}
+
 void fw_title(const char *title)
 {
   xcb_change_property(X.c, XCB_PROP_MODE_REPLACE, X.win, XCB_ATOM_WM_NAME,

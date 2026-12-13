@@ -2,46 +2,14 @@ Candidate facts about 26
 ========================
 
 Facts that could join doc/facts.txt as numbered facts with their own
-programs. Nothing here has a program yet. Pick the ones you want and they
-move over. Each one says how it was checked: "computed" means a small
-program confirmed it, "source" gives where the number comes from.
-Facts 1 to 3 of doc/facts.txt are not repeated here. Nothing from pop
-culture.
+programs. Nothing here has a program yet. Facts 4 to 29 of doc/facts.txt
+came from this list and are not repeated here. Nothing from pop culture.
+Each one says how it was checked: "computed" means a small program
+confirmed it, "source" gives where the number comes from.
 
 
 Numbers
 -------
-
-a. 26 is the only number between a square and a cube: 25 = 5^2 and
-   27 = 3^3. Fermat claimed it; it is the equation y^2 + 2 = x^3, whose
-   only positive solution is y = 5, x = 3.
-   (computed: no other n below 10^7 has n - 1 square and n + 1 cube)
-
-b. 26 is the smallest number that is not a palindrome but whose square
-   is: 26^2 = 676. The next are 264 and 307.
-   (computed)
-
-c. 26 = 3^3 - 1, so in base 3 it is 222, the largest three digit number.
-   It is also 22 in base 12, 11 in base 25 and the palindrome 101 in
-   base 5.
-   (computed)
-
-d. 26 is a nontotient: no number has exactly 26 numbers below it that
-   are coprime to it (phi(x) = 26 has no solution). It is the second even
-   one after 14.
-   (computed, x up to 2000; phi(x) >= sqrt(x/2) makes that enough)
-
-e. 26 is a noncototient: x - phi(x) = 26 has no solution either. It is
-   the second after 10.
-   (computed, x up to 2000; x - phi(x) >= sqrt(x) for composite x)
-
-f. 26 = 5 + 6 + 7 + 8, the only way to write it as a sum of two or more
-   consecutive numbers.
-   (computed)
-
-g. 26 = 1^2 + 5^2, the only way as two squares, and 26 = 1^2 + 3^2 + 4^2,
-   the only way as three squares that are not zero.
-   (computed)
 
 h. 26 = 3^3 - 1^3, a difference of two cubes.
    (computed)
@@ -52,97 +20,6 @@ i. In the six pointed star (two triangles) with the numbers 1 to 12 at
    sum is 2 x 78 / 6, and such arrangements exist.
    (computed)
 
-j. 0^2 + 1^2 + 2^2 + ... + 24^2 = 4900 = 70^2 (the cannonball problem:
-   24 is the only n > 1 where the sum of the first n squares is a square).
-   So in 26 dimensions, 25 space and 1 time, the vector
-   (0, 1, 2, ..., 24 | 70) has length zero. Conway used this vector in the
-   26 dimensional lattice II(25,1) to build the Leech lattice.
-   (computed for the sum; the lattice is Conway, "The automorphism group
-   of the 26-dimensional even unimodular Lorentzian lattice", 1983)
-
-
-Space and shape
----------------
-
-k. A cube in a 3D grid touches 26 others: 6 across a face, 12 across an
-   edge and 8 at a corner (3^3 - 1 = 26). This is 26-connectivity in 3D
-   voxel grids. In n dimensions it is 3^n - 1: 2, 8, 26, 80.
-   (computed)
-
-l. The same 26 counted on one cube: 6 faces + 12 edges + 8 corners = 26.
-   (computed)
-
-m. The 26 directions come in 13 opposite pairs, and a cube has exactly 13
-   axes of rotation: 3 through opposite faces, 6 through opposite edges
-   and 4 through opposite corners, the same 3 + 6 + 4 as the pairs of
-   face, edge and corner neighbours.
-   (computed)
-
-n. Two of the 13 Archimedean solids have 26 faces: the
-   rhombicuboctahedron (8 triangles, 18 squares; 24 corners, 48 edges)
-   and the truncated cuboctahedron (12 squares, 8 hexagons, 6 octagons;
-   48 corners, 72 edges).
-   (computed: both satisfy V - E + F = 2)
-
-
-Algebra and physics theory
---------------------------
-
-o. There are 26 sporadic simple groups, the finite simple groups that
-   fit none of the infinite families. The largest is the Monster.
-   (source: the classification of finite simple groups)
-
-p. Bosonic string theory works only in 26 spacetime dimensions (its
-   critical dimension); it leaves 24 directions transverse to the string.
-   (source: standard string theory, e.g. Polchinski, String Theory, vol 1)
-
-q. The exceptional Lie group F4 has dimension 52 = 2 x 26, and its
-   smallest representation is 26 dimensional: the traceless 3 x 3
-   Hermitian matrices over the octonions.
-   (source: Baez, "The Octonions", 2002, section 4.2)
-
-r. The Standard Model with neutrino masses, plus the cosmological
-   constant, has 26 dimensionless constants that must be measured: 15
-   masses, 2 couplings, 4 quark mixing and 4 neutrino mixing parameters,
-   and the cosmological constant.
-   (source: https://math.ucr.edu/home/baez/constants.html)
-
-
-Atoms
------
-
-s. Iron is element 26: 26 protons, and 26 electrons in the neutral atom.
-   (source: periodic table)
-
-t. Iron-56 (26 protons, 30 neutrons) has the lowest mass per nucleon of
-   all nuclides, which is why fusion in stars ends at the iron group. It
-   is made as nickel-56, which decays to cobalt-56 and then iron-56, and
-   is about 91.75% of the iron on Earth. (Nickel-62 has slightly higher
-   binding energy per nucleon.)
-   (source: https://en.wikipedia.org/wiki/Iron-56)
-
-u. Aluminium-26 is radioactive with a half life of 717,000 years and
-   decays to magnesium-26. Its 1.809 MeV gamma ray line is seen across
-   the Milky Way, and its decay heated the early solar system.
-   (source: https://en.wikipedia.org/wiki/Aluminium-26)
-
-
-Earth, sky and body
--------------------
-
-v. The Earth has a microseism with a period of about 26 seconds, coming
-   from the Gulf of Guinea, first recorded in the 1960s; its cause is
-   still argued about.
-   (source: https://www.nature.com/articles/s43247-023-00837-y)
-
-w. The adult human spine has 26 bones: 7 cervical, 12 thoracic and 5
-   lumbar vertebrae, the sacrum and the coccyx.
-   (source: anatomy texts; 7 + 12 + 5 + 1 + 1 = 26)
-
-x. Each human foot has 26 bones: 7 tarsals, 5 metatarsals and 14
-   phalanges.
-   (source: anatomy texts; 7 + 5 + 14 = 26)
-
 
 Close to 26 (rounded, if you want them)
 ---------------------------------------
@@ -151,7 +28,6 @@ y. The Sun is about 26,700 light years from the black hole at the
    center of the Milky Way (8178 parsecs).
    (source: GRAVITY Collaboration 2019, https://arxiv.org/abs/1904.05721)
 
-z. The Earth's axis precesses once in about 26,000 years (25,772).
-   Mars comes round to the same place relative to Earth about every
+z. Mars comes round to the same place relative to Earth about every
    26 months (780 days), which spaces out launch windows to Mars.
    (source: astronomy references)

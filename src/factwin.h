@@ -11,7 +11,7 @@
 #define FW_CHAR_H 13
 
 /* X keycodes (evdev) */
-enum { FW_ESCAPE = 9, FW_MINUS = 20, FW_EQUAL = 21, FW_Q = 24, FW_SPACE = 65,
+enum { FW_ESCAPE = 9, FW_MINUS = 20, FW_EQUAL = 21, FW_Q = 24, FW_SPACE = 65, FW_TAB = 23, FW_RETURN = 36,
        FW_KP_MINUS = 82, FW_KP_PLUS = 86, FW_UP = 111, FW_LEFT = 113,
        FW_RIGHT = 114, FW_DOWN = 116 };
 
@@ -26,5 +26,14 @@ void fw_title(const char *title);
 void fw_fill(int x, int y, int w, int h, unsigned rgb);
 void fw_frame(int x, int y, int w, int h, int t, unsigned rgb);
 void fw_text(int x, int y, const char *s, unsigned rgb);   /* y is the top */
+
+/* lines t pixels wide, circles and filled shapes */
+void fw_line(int x0, int y0, int x1, int y1, int t, unsigned rgb);
+void fw_circle(int cx, int cy, int r, int t, unsigned rgb);   /* outline */
+void fw_disc(int cx, int cy, int r, unsigned rgb);            /* filled */
+/* an arc of the circle, angles in degrees counterclockwise from 3 o'clock */
+void fw_arc(int cx, int cy, int r, int a0, int a1, int t, unsigned rgb);
+/* a filled polygon of n points, xy = x0 y0 x1 y1 ... */
+void fw_poly(const int *xy, int n, unsigned rgb);
 
 #endif
