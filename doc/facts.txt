@@ -8,7 +8,8 @@ Each fact has a number. Fact N has two programs:
 
 (NN is the number with two digits: fact01, fact02x.) make facts builds them
 all. Every text program also takes -c to check its fact and exit 0 if it
-holds. The window programs need only libxcb; they share src/factwin.c.
+holds. The window programs need only libxcb (and libm); they share
+src/factwin.c. Many of them take a number N too, as README.txt lists.
 
 
 1. 26 is in the middle of the first prime gap of size 5 between primes 9
@@ -28,3 +29,266 @@ holds. The window programs need only libxcb; they share src/factwin.c.
 
    A semiprime is a product of two primes, the same prime twice included.
    The first ten are 4 6 9 10 14 15 21 22 25 26, and 26 = 2 x 13.
+
+4. 26 is the only number between a square and a cube.
+
+   25 = 5^2 is just below it and 27 = 3^3 just above. Fermat claimed and
+   Euler proved that y^3 = x^2 + 2 has no positive solution but x = 5,
+   y = 3, so no other number has a square just below and a cube just
+   above, and the other way round, a cube 2 below a square, a search to
+   10^18 finds none. fact04 also lists the near misses, cubes at most 10
+   from the square next to them, like 8 and 9 or 125 and 121.
+
+5. 26 = 2 x 13 has the divisors 1, 2, 13 and 26: sigma(26) = 42 < 52, so
+   26 is deficient; its aliquot sum is 16; phi(26) = 12.
+
+   sigma(n) adds up all the divisors of n, and the aliquot sum the
+   proper ones, 1 + 2 + 13 = 16, which falls 10 short of 26: a deficient
+   number (28, with 1 + 2 + 4 + 7 + 14 = 28, is perfect, and 12 is
+   abundant). phi(26) counts the numbers from 1 to 26 with no factor in
+   common with 26: the odd numbers other than 13, 12 of them.
+
+6. 26 = 5 + 6 + 7 + 8 is its only sum of two or more consecutive
+   positive whole numbers.
+
+   k numbers in a row from a add up to k x (first + last) / 2. Of k and
+   first + last one is odd, so each such sum comes from an odd divisor
+   of the number above 1, and 26 = 2 x 13 has just one, 13. Two copies
+   of the staircase 5 6 7 8 make a 4 x 13 rectangle, 52 = 2 x 26. The
+   powers of 2 have no such sum at all.
+
+7. 26 = 1^2 + 5^2 is its only sum of two squares, and 26 = 1^2 + 3^2 +
+   4^2 is its only sum of three nonzero squares.
+
+   Order does not count. As tiles, a 1 x 1 and a 5 x 5 square, or a
+   1 x 1, a 3 x 3 and a 4 x 4, each hold 26 unit cells. With signs and
+   order the two squares can be written 8 ways, (+-1, +-5) and
+   (+-5, +-1), as Jacobi's count 4 x (d1 - d3) says: of the divisors
+   1, 2, 13, 26, two leave 1 over when divided by 4 and none leave 3.
+
+8. 26 is a nontotient and a noncototient: no n has phi(n) = 26 and no n
+   has n - phi(n) = 26.
+
+   phi(n) counts the numbers from 1 to n with no factor in common with
+   n, and n - phi(n) the ones that share one. A finite search settles
+   it: phi(n) >= sqrt(n/2), so phi(n) = 26 needs n <= 1352, and a
+   composite n has n - phi(n) >= sqrt(n), so n - phi(n) = 26 needs
+   n <= 676. 26 is the second even nontotient, after 14, and the second
+   noncototient, after 10.
+
+9. 26 is the smallest number that is not a palindrome but whose square
+   is: 26^2 = 676.
+
+   Every smaller square of a number that is not a palindrome itself
+   reads differently backwards: 10^2 = 100, 12^2 = 144, ... 25^2 = 625.
+   The next numbers like 26 are 264 (69696), 307 (94249) and 836
+   (698896).
+
+10. 26 in other bases: 11010 in binary, 222 in base 3 (= 3^3 - 1, the
+    largest three digit number), 101 in base 5 (a palindrome), 22 in
+    base 12, 11 in base 25, 1A in hexadecimal.
+
+   In base 3, 26 is two 9s, two 3s and two 1s, and one more would make
+   27 = 3^3 = 1000. 222, 22 and 11 are repdigits, every digit the same,
+   and 101 reads the same both ways. In every base above 26 it is the
+   single digit Q.
+
+11. 26! = 403,291,461,126,605,635,584,000,000 has 27 digits: the number
+    of orderings of the 26 letters. And 2^26 = 67,108,864 bytes is 64
+    MiB.
+
+   The first letter of an ordering can be any of 26, the next any of the
+   25 left, and so on, so there are 26 x 25 x ... x 1 = 26! orderings.
+   It ends in 6 zeros, one for each factor 5 in 5 10 15 20 25 25. Read
+   the choices as digits and they number the orderings in alphabetical
+   order (the factorial number system). 2^26 = 64 x 2^20 bytes = 64 MiB.
+
+12. 0^2 + 1^2 + ... + 24^2 = 4900 = 70^2, so in 26 dimensions (25 of
+    space, 1 of time) the vector rho = (0, 1, 2, ..., 24 | 70) has norm
+    0.
+
+   A square pyramid of cannonballs, 1 x 1 on top down to n x n, can be
+   laid out again as one square only for n = 1 and n = 24 (Lucas's
+   cannonball problem): 4900 balls make a 70 x 70 square. Under
+   x.x = x1^2 + ... + x25^2 - x26^2, rho is the Weyl vector of II(25,1),
+   the even self-dual Lorentzian lattice in 26 dimensions, and the Leech
+   lattice can be built from the vectors r of norm 2 with r.rho = -1
+   (source: https://arxiv.org/abs/math/9808136).
+
+13. 26 is the 5th telephone number: there are 26 ways to connect 5
+    people by phone calls in pairs, some left out.
+
+   Each call joins two people and nobody is on two calls at once. With
+   no calls there is 1 way, with one call C(5,2) = 10, with two calls
+   5 x 3 = 15: 26 in all. These are the involutions of 5 things, and the
+   counts 1, 1, 2, 4, 10, 26, 76, ... obey T(n) = T(n-1) + (n-1) T(n-2):
+   the last person is off the phone, or calls one of the other n-1.
+
+14. 26 is the 5th cake number: 5 plane cuts divide a cube into at most
+    26 pieces.
+
+   n plane cuts make at most (n^3 + 5n + 6) / 6 pieces, which is also
+   C(n,0) + C(n,1) + C(n,2) + C(n,3): 1, 2, 4, 8, 15, 26, 42, ... The
+   5th cut is a plane that the 4 cuts before it cross in 4 lines,
+   dividing it into 1 + 4 + 6 = 11 pieces (the same question one
+   dimension down), and each of those splits a piece of the cube in two:
+   15 + 11 = 26.
+
+15. A cube in a 3D grid has 26 neighbours: 6 across a face, 12 across an
+    edge and 8 at a corner, 3^3 - 1 = 26.
+
+   A neighbour is a step (dx, dy, dz) with each of dx, dy, dz in -1, 0
+   or 1, not all 0, so there are 3^3 - 1 = 26. With one coordinate
+   nonzero the two cubes share a face, with two an edge and with three a
+   corner: C(3,k) 2^k = 6, 12 and 8. This is 26-connectivity in digital
+   topology, and the 26 small cubes on the outside of a 3x3x3 puzzle
+   cube. In n dimensions there are 3^n - 1 neighbours: 2, 8, 26, 80, ...
+
+16. A cube has 26 proper faces: 8 corners + 12 edges + 6 faces.
+
+   It is the same split as the neighbours of fact 15: each step of -1, 0
+   or 1 from the middle of the cube, not all 0, points at the middle of
+   one face, edge or corner. The 26 directions pair up into 13 axes
+   through the middle: 3 face axes, 6 edge axes and 4 corner axes. Read
+   with -1 = 2 they are the 26 nonzero vectors of F3^3, and the 13 axes
+   are the 13 points of the projective plane PG(2,3), which has 13 lines
+   of 4 points with every two points on exactly one line. The n-cube has
+   C(n,k) 2^(n-k) faces of dimension k, 3^n - 1 below the whole cube.
+
+17. Two of the 13 Archimedean solids have 26 faces: the
+    rhombicuboctahedron and the truncated cuboctahedron.
+
+   The faces around one vertex fix an Archimedean solid, and the angles
+   missing at the vertices add up to 720 degrees, so it has
+   V = 4 / (2 - sum(1 - 2/k)) vertices. The rhombicuboctahedron,
+   3.4.4.4, has 8 triangles and 18 squares, 24 vertices and 48 edges;
+   the truncated cuboctahedron, 4.6.8, has 12 squares, 8 hexagons and 6
+   octagons, 48 vertices and 72 edges. Both are also built from
+   coordinates, every permutation and change of sign of
+   (1, 1, 1 + sqrt2) and of (1, 1 + sqrt2, 1 + 2 sqrt2).
+
+18. There are 26 sporadic simple groups.
+
+   Every finite simple group is cyclic of prime order, alternating, of
+   Lie type, or one of 26 sporadic groups that belong to no infinite
+   family (the Tits group is sometimes counted as a 27th). 20 of them,
+   the happy family, live inside the largest, the Monster, in three
+   generations: the 5 Mathieu groups, 7 more from the Leech lattice and
+   8 more in the Monster; the other 6 are the pariahs. The orders run
+   from 7920 (M11) to the Monster's 54 digits. (Source: Wikipedia, 26
+   (number) and Sporadic group.)
+
+19. Bosonic string theory works only in 26 spacetime dimensions, 25 of
+    space and 1 of time.
+
+   The conformal (Weyl) anomaly cancels only there (source: Wikipedia,
+   Bosonic string theory). A string in D dimensions vibrates in D - 2
+   transverse directions, with zero-point energy (D-2)/2 x (1 + 2 + 3 +
+   ...); regularized, sum n e^(-n eps) = 1/eps^2 - 1/12 + ..., so the
+   sum counts as -1/12 and the vacuum energy is -(D-2)/24. Lorentz
+   invariance needs that normal ordering constant to be 1, so D - 2 =
+   24. Equally, D bosons have central charge D and the ghosts -26.
+
+20. The exceptional Lie group F4 has dimension 52 = 2 x 26 and a
+    26-dimensional fundamental representation.
+
+   F4 has 48 roots in R^4, +-e_i, +-e_i +- e_j and
+   (+-1/2, +-1/2, +-1/2, +-1/2), and rank 4, so 48 + 4 = 52 dimensions.
+   Weyl's dimension formula gives 52, 1274, 273 and 26 for its four
+   fundamental representations. The 26 is the trace-free part of the
+   Albert algebra of 3x3 Hermitian matrices over the octonions: 3 real
+   numbers on the diagonal and 3 octonions of 8 numbers above it make
+   27, less one for the trace (source:
+   https://en.wikipedia.org/wiki/F4_(mathematics)).
+
+21. Iron is element 26, in group 8 and period 4, with electron
+    configuration [Ar] 3d6 4s2.
+
+   Electrons fill subshells by the Madelung rule, lowest n + l first:
+   1s2 2s2 2p6 3s2 3p6 make the argon core of 18, then 4s (n + l = 4)
+   takes 2 before 3d (n + l = 5) takes the last 6. The highest shell, 4,
+   is the period, and 6 d + 2 s electrons give group 8. A few elements,
+   such as chromium and copper, break the rule. Iron is about 32.1% of
+   the Earth's mass, and the core is about 88.8% iron (source: Guinness
+   World Records, most common element of the Earth by mass).
+
+22. Iron-56, with 26 protons and 30 neutrons, has the lowest mass per
+    nucleon of any nuclide.
+
+   Its binding energy is about 8.79 MeV per nucleon, 930.412 MeV/c^2 of
+   mass per nucleon. Nickel-62 binds a little more per nucleon (8.7945
+   MeV against 8.7903) but more of its nucleons are the heavier
+   neutrons, so it weighs 930.417 per nucleon. The semi-empirical mass
+   formula puts the peak of the binding curve in the iron group; massive
+   stars fuse up to nickel-56, which decays through cobalt-56 to
+   iron-56. (Source: Wikipedia, Iron-56 and Nickel-62.)
+
+23. Aluminium-26 is radioactive, with a half-life of about 717,000
+    years, and decays to stable magnesium-26.
+
+   Its decay constant is ln 2 / 717,000 = 9.67 x 10^-7 a year and its
+   mean life 1,034,412 years: after 1 million years 38% is left, after 5
+   million 0.8%. Its 1809 keV gamma line, seen by the HEAO-3 satellite
+   in 1984, was the first gamma emission observed from the Galactic
+   Centre, and its heat could melt early planetesimals, as in Ceres and
+   Vesta. (Source: Wikipedia, Aluminium-26.)
+
+24. Earth's spin axis precesses with a cycle of about 26,000 years; the
+    current rate gives 25,772 years.
+
+   The north celestial pole circles the ecliptic pole at the obliquity,
+   23.44 degrees, at about 50.288 arcseconds a year (5028.796195 per
+   century), so a full turn takes 360 x 3600 / 50.288 = 25,772 years.
+   Thuban was the pole star in 3000 BC and Kochab from 1500 BC to AD
+   500; Polaris is now, Gamma Cephei follows in about 3,200 years, and
+   Polaris returns around AD 27,800. (Source: Wikipedia, Axial
+   precession.)
+
+25. Seismometers all over the world record a steady pulse with a period
+    of 26 seconds.
+
+   It is 1/26 Hz = 38.46 mHz, about 138 cycles an hour. Seismologists
+   have puzzled over it since the 1960s; it comes from beneath the sea
+   in the Gulf of Guinea, and gas forced through a volcanic conduit is
+   the likeliest explanation, not yet confirmed (source: Universitaet
+   Hamburg news, 11 July 2023). The programs bury a 26 s sine in
+   synthetic noise and find it again with a Fourier transform.
+
+26. John Baez counts 26 fundamental dimensionless constants.
+
+   They are 6 quark masses, 6 lepton masses, 4 numbers for the CKM
+   matrix that mixes the quarks, 4 for the PMNS matrix that mixes the
+   neutrinos, 2 for the Higgs (its mass and the expectation value of its
+   field), 3 gauge couplings and the cosmological constant; the masses
+   are divided by the Planck mass. He calls 26 his best guess, and other
+   authors count differently (source:
+   https://math.ucr.edu/home/baez/constants.html).
+
+27. Each human foot has 26 bones, and so has the adult spine.
+
+   The foot has 7 tarsals (calcaneus, talus, navicular, cuboid and three
+   cuneiforms), 5 metatarsals and 14 phalanges (2 in the big toe, 3 in
+   each other toe). The spine has 24 vertebrae, 7 cervical, 12 thoracic
+   and 5 lumbar, and below them the sacrum and the coccyx, each grown
+   from several vertebrae fused together (sources: LibreTexts Medicine,
+   "Tarsals, Metatarsals and Phalanges (The Foot)";
+   https://en.wikipedia.org/wiki/Human_bones).
+
+28. The largest difference between two of Earth's time zones is 26
+    hours, from UTC-12 to UTC+14.
+
+   A day is 24 hours, so for 26 - 24 = 2 hours of every day, from 10:00
+   to 11:59 UTC, it is already tomorrow at UTC+14 and still yesterday at
+   UTC-12: three dates are in use at once. Each date is in use somewhere
+   for 24 + 26 = 50 hours (source:
+   https://en.wikipedia.org/wiki/26_(number)).
+
+29. Spreadsheet column labels A, B, ..., Z, AA, AB, ... are bijective
+    base-26 numerals.
+
+   The digits are A = 1 to Z = 26, with no zero, and the places are
+   worth 1, 26, 26^2 = 676, ...: so Z = 26, AA = 26 + 1 = 27,
+   ZZ = 26 x 26 + 26 = 702 and AAA = 676 + 26 + 1 = 703, and every whole
+   number from 1 up has exactly one label. There are 26 one-letter
+   labels, 26^2 = 676 of two letters and 26^3 = 17,576 of three, and one
+   letter carries log2 26 = 4.70 bits.

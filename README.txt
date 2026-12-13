@@ -99,20 +99,71 @@ a single letter, or the length 2-25 of the proper word at str.
 Facts about 26
 --------------
 
-doc/facts.txt lists facts about 26. Each fact N comes with a program that
-shows it as text (src/factNN.c) and one that shows it in an X window
+doc/facts.txt lists 29 facts about 26. Each fact N comes with a program
+that shows it as text (src/factNN.c) and one that shows it in an X window
 through xcb (src/factNNx.c):
 
-    make facts                build them all (needs only libxcb)
-    ./fact01                  26 is in the middle of the first prime gap
-    ./fact01x                 of size 5 between primes 9 and 10
-    ./fact02                  26 is the sum of the first four odd primes
-    ./fact02x
-    ./fact03                  26 is the 10th semiprime
-    ./fact03x
-    ./fact01 -c               check a fact: exit 0 if it holds
+    make facts                build them all (needs only libxcb and libm)
+    make check-facts          check every fact (needs no X)
+    ./fact01 -c               check one fact: exit 0 if it holds
+
+    ./fact01  ./fact01x       26 is in the middle of the first prime gap
+                              of size 5 between primes 9 and 10
+    ./fact02  ./fact02x       26 is the sum of the first four odd primes
+    ./fact03  ./fact03x       26 is the 10th semiprime
+    ./fact04  ./fact04x       26 is between a square and a cube
+    ./fact05  ./fact05x       26 is deficient, sigma 42, phi 12
+    ./fact06  ./fact06x       26 = 5 + 6 + 7 + 8, its only run
+    ./fact07  ./fact07x       26 = 1^2 + 5^2 = 1^2 + 3^2 + 4^2
+    ./fact08  ./fact08x       26 is a nontotient and a noncototient
+    ./fact09  ./fact09x       26 is not a palindrome, 26^2 = 676 is
+    ./fact10  ./fact10x       26 in other bases: 11010, 222, 1A
+    ./fact11  ./fact11x       26! orderings of the alphabet; 2^26 = 64 MiB
+    ./fact12  ./fact12x       1^2 + ... + 24^2 = 70^2: 26-dim rho
+    ./fact13  ./fact13x       26 ways to pair up 5 people by phone
+    ./fact14  ./fact14x       5 plane cuts make 26 pieces of a cube
+    ./fact15  ./fact15x       a cube has 26 neighbours in a 3D grid
+    ./fact16  ./fact16x       a cube has 26 corners, edges and faces
+    ./fact17  ./fact17x       two Archimedean solids have 26 faces
+    ./fact18  ./fact18x       there are 26 sporadic simple groups
+    ./fact19  ./fact19x       bosonic strings need 26 dimensions
+    ./fact20  ./fact20x       F4 has dimension 52 and a 26-dim rep
+    ./fact21  ./fact21x       iron is element 26
+    ./fact22  ./fact22x       iron-56, 26 protons, least mass per nucleon
+    ./fact23  ./fact23x       aluminium-26 decays to magnesium-26
+    ./fact24  ./fact24x       Earth's axis precesses in about 26,000 years
+    ./fact25  ./fact25x       a 26-second pulse in seismograms
+    ./fact26  ./fact26x       Baez's 26 dimensionless constants
+    ./fact27  ./fact27x       26 bones in a foot, 26 in the spine
+    ./fact28  ./fact28x       time zones span 26 hours, UTC-12 to UTC+14
+    ./fact29  ./fact29x       column labels: bijective base 26
 
 fact01 N and fact01x N show the first prime gap of size N instead, and
 fact02 N and fact02x N the sum of the first N odd primes, and fact03 N
-and fact03x N the Nth semiprime. In the windows, left and right step
-through N and escape quits.
+and fact03x N the Nth semiprime. Facts 4 to 29 that take a number:
+
+    fact04 N   search up to N instead of 10^7 (to 10^18)
+    fact05 N   the divisors, sigma, aliquot sum, kind and phi of N
+    fact06 N   every sum of consecutive numbers that makes N
+    fact07 N   every sum of two and of three squares that makes N
+    fact08 N   whether N is a nontotient and a noncototient, with any n
+    fact09 N   list such numbers up to N instead of 10^5
+    fact10 N   N in every base from 2 to 36
+    fact11 N   shows N! and 2^N for N from 1 to 1000
+    fact12 N   searches pyramid sums up to N for squares
+    fact13 N   lists the ways for N people (1 to 14)
+    fact14 N   the table of cake numbers up to N cuts
+    fact15 N   the neighbours in N dimensions (1 to 12)
+    fact16 N   the faces of the N-cube and PG(N-1,3) (1 to 10)
+    fact19 N   the same numbers for D dimensions (2 to 1000)
+    fact21 N   the configuration, period and group of element Z (1 to 118)
+    fact22 N   the mass formula's terms for mass number A (2 to 300)
+    fact23 N   what is left of aluminium-26 after N years
+    fact24 N   where the pole is N years from now
+    fact25 N   the synthetic test with a period of N seconds
+    fact28 N   shows the clock and date at each offset at N:00 UTC (0 to 23)
+    fact29 N   gives the label of column N, or the number of a label like AA
+
+In the windows, left and right step through N where there is one, the
+help line under the title names any other keys, and escape or q quits.
+doc/facts-candidates.txt keeps the facts that have no program yet.
