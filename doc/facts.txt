@@ -1,0 +1,25 @@
+Facts about 26
+==============
+
+Each fact has a number. Fact N has two programs:
+
+    src/factNN.c     shows the fact as text       make factNN    ./factNN
+    src/factNNx.c    shows it in an X window      make factNNx   ./factNNx
+
+(NN is the number with two digits: fact01, fact02x.) make facts builds them
+all. Every text program also takes -c to check its fact and exit 0 if it
+holds. The window programs need only libxcb; they share src/factwin.c.
+
+
+1. 26 is in the middle of the first prime gap of size 5 between primes 9
+   and 10.
+
+   The 9th prime is 23 and the 10th is 29. Between them are 24 25 26 27
+   28, the first time there are 5 composites in a row, and 26 is the
+   middle one. (The size of a gap here is how many composites are in it,
+   so 23 and 29 differ by 6.)
+
+2. 26 is the sum of the first four odd primes.
+
+   3 + 5 + 7 + 11 = 26, so the alphabet cuts into runs of 3, 5, 7 and 11
+   letters: abc defgh ijklmno pqrstuvwxyz.

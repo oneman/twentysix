@@ -3,3 +3,5 @@ telephone
 src/table.h
 primes
 proper
+fact[0-9][0-9]
+fact[0-9][0-9]x
