@@ -108,8 +108,11 @@ through xcb (src/factNNx.c):
     ./fact01x                 of size 5 between primes 9 and 10
     ./fact02                  26 is the sum of the first four odd primes
     ./fact02x
+    ./fact03                  26 is the 10th semiprime
+    ./fact03x
     ./fact01 -c               check a fact: exit 0 if it holds
 
 fact01 N and fact01x N show the first prime gap of size N instead, and
-fact02 N and fact02x N the sum of the first N odd primes. In the windows,
-left and right step through N and escape quits.
+fact02 N and fact02x N the sum of the first N odd primes, and fact03 N
+and fact03x N the Nth semiprime. In the windows, left and right step
+through N and escape quits.
