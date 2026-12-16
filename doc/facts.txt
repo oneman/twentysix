@@ -543,6 +543,41 @@ src/factwin.c. Many of them take a number N too, as README.txt lists.
    (sources: Prime Curios; OEIS A000670).
 
 
+56. 26 is the first repeated pattern of digits in pi: in
+    3.14159265358979323846264..., 26 is at positions 7-8 and again at
+    22-23, and no other pair of digits comes round twice so soon.
+
+   Positions in facts 56 to 58 count the 3 as position 1, so these are
+   decimal places 6-7 and 21-22. The 21 pairs that start at positions 1
+   to 21 (31 14 41 15 59 92 26 65 ... 46 62) are all different, and the
+   one at 22 is 26 again. Single digits repeat sooner (the 1s at
+   positions 2 and 4); the first three digits to come round twice are
+   592 (positions 5 and 62), four 0582 (51 and 133) and five 60943 (398
+   and 552). The digits are worked out by the Rabinowitz-Wagon spigot
+   (src/pi.h).
+
+57. Position 26 of pi holds the first single digit repeated: the 33 at
+    positions 25 and 26 is the first time a digit comes twice in a row.
+    It comes just after 26 repeats (fact 56).
+
+   3.14159265358979323846264 33 8327... Counted from the point these are
+   decimal places 24 and 25, and the second 26 ends at position 23, two
+   before. The first three in a row is 111 at positions 154 to 156, and
+   the first four, five and six in a row are all in the 999999 at
+   positions 763 to 768 (decimal places 762 to 767), the Feynman point.
+
+58. 33 is the first occurrence of zero in pi: the first 0 is at position
+    33, and 0 is the last of the ten digits to appear.
+
+   3.14159265358979323846264338327950... Counted from the point the 0 is
+   the 32nd digit. The other nine are all in by position 14: 3 at 1, 1
+   at 2, 4 at 3, 5 at 5, 9 at 6, 2 at 7, 6 at 8, 8 at 12 and 7 at 14. So
+   the first doubled digit, 33, ends at position 26 (fact 57), and the
+   first 0 is at position 33. Of the 100 pairs of digits the last to
+   appear is 68, at position 606, and of the 1000 strings of three, 483
+   at position 8554.
+
+
 26 in the OEIS
 ==============
 
@@ -577,3 +612,4 @@ Sequences the facts above already cite:
 
    A071062   the 26 minimal primes (fact 49)
    A000670   the Fubini numbers, where 2 x 13 = 26 (fact 55)
+   A000796   the digits of pi (facts 56 to 58)
