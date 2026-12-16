@@ -235,6 +235,41 @@ where there is one, the help line under the title names any other keys,
 and escape or q quits.
 doc/facts-candidates.txt keeps the facts that have no program yet.
 
+Keeping or banning facts
+------------------------
+
+factreview (src/factreview.c) goes through doc/facts.txt in the
+terminal, one fact a screen, and asks about each:
+
+    make factreview
+    ./factreview              start, or carry on where you stopped
+    ./factreview N            start at fact N
+
+    k                         keep it
+    u                         ban it as unremarkable
+    c                         ban it as a coincidence
+    w                         open its window (./factNNx) to look at
+    t                         page its text program's output (./factNN)
+    left, right               step back or on without choosing
+    q                         quit; the choices so far are kept
+
+Each choice is saved in doc/facts-review.txt straight away. After the
+last fact it lists what it will ban and how the rest are numbered
+again, and a applies that (or ./factreview -n to see it and -a to apply
+it later). Applying adds the banned facts, word for word with the date,
+the reason and their old number, to doc/facts-banned.txt; takes them
+out of doc/facts.txt; deletes their src/factNN.c and src/factNNx.c;
+numbers the rest 1, 2, 3, ... in the same order, renaming their files
+and rewriting the numbers in the Makefile, README.txt, doc/ and src/;
+and deletes the built programs whose number changed. It then lists any
+line that still names a banned fact (a cross-reference to one in
+another fact's text, say) to fix by hand, and any header only banned facts used. It does
+not touch git: look at git diff, make check-facts, then commit.
+
+Banned facts never come back: ./factreview -k, which make check-facts
+runs, fails if the first paragraph of a banned fact is in
+doc/facts.txt or doc/facts-candidates.txt again.
+
 The movie
 ---------
 

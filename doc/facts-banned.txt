@@ -1,0 +1,12 @@
+Banned facts about 26
+=====================
+
+Facts Ryan took out of doc/facts.txt with factreview because he found
+them unremarkable or a coincidence. Never add any of them again, as a
+numbered fact or as a candidate in doc/facts-candidates.txt, in these
+words or in others. ./factreview -k (and make check-facts) fails if
+the first paragraph of one comes back word for word.
+
+Each is kept as it was, under the day it was banned, why, and the
+number it had then (the facts after it moved up to fill the gap, so
+the numbers in its text are the old ones).
