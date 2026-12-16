@@ -141,21 +141,20 @@ static rgb mix(rgb a, rgb b, double t)
 }
 
 /* ------------------------------------------------------------------ */
-/* text: in the pixel font of font.h, the 5x5 letters themselves       */
+/* text: in the pixel font of font.h                                   */
 
-/* Draw s with pixel size `s`; returns the advance width in pixels. */
+/* Draw str with pixel size s, the top of its capitals at y (the glyphs
+ * start one row into their cell); returns the advance width in pixels. */
 static int text(int x, int y, const char *str, int s, rgb col)
 {
-  const char *rows[GRID];
-  int x0 = x, w, first, r, c;
+  int x0 = x, r, c;
 
-  for (; *str; str++) {
-    w = font_glyph((unsigned char)*str, rows, &first);
-    for (r = 0; r < GRID; r++)
-      for (c = 0; c < w; c++)
-        if (rows[r][first + c] == '#')
-          rect(x + c * s, y + r * s, s, s, col);
-    x += (w ? w + 1 : FONT_SPACE) * s;
+  y -= s;
+  for (; *str; str++, x += FONT_W * s) {
+    const unsigned char *g = font_glyph((unsigned char)*str);
+    for (r = 0; r < FONT_H; r++)
+      for (c = 0; c < FONT_W; c++)
+        if (g[r] & 0x80 >> c) rect(x + c * s, y + r * s, s, s, col);
   }
   return x - x0 - s;
 }
@@ -257,13 +256,13 @@ static void write_infographic(const char *out)
 
   /* title */
   y = M;
-  text(M, y, "twentysix", 12, INK);
+  text(M, y, "twentysix", 5, INK);
   y += 5 * 12 + 24;
-  text(M, y, "the lowercase alphabet drawn on a 5x5 grid, 25 cells per letter", 3, MUTED);
+  text(M, y, "the lowercase alphabet drawn on a 5x5 grid, 25 cells per letter", 2, MUTED);
   y += 15 + 48;
 
   /* section 1: the letters with pixel counts */
-  text(M, y, "letters and pixel counts", 4, INK);
+  text(M, y, "letters and pixel counts", 2, INK);
   y += 20 + 24;
   {
     const int cols = 13, gap = 14;
@@ -279,9 +278,9 @@ static void write_infographic(const char *out)
 
       rect(cxl, cy, cardw, cardh, CARD);
       draw_letter(gx, cy + 12, l, -1, cs, 2);
-      text(gx, cy + 12 + gw + 14, name, 4, INK);
+      text(gx, cy + 12 + gw + 14, name, 2, INK);
       snprintf(buf, sizeof buf, "%d", count[l]);
-      text(gx + gw - text_width(buf, 4), cy + 12 + gw + 14, buf, 4, MUTED);
+      text(gx + gw - text_width(buf, 2), cy + 12 + gw + 14, buf, 2, MUTED);
       rect(gx, cy + 12 + gw + 14 + 20 + 12, gw, 8, OFF);
       rect(gx, cy + 12 + gw + 14 + 20 + 12, gw * count[l] / maxc, 8,
            count[l] == maxc ? ONLY_A : count[l] == minc ? ONLY_B : INK);
@@ -292,14 +291,14 @@ static void write_infographic(const char *out)
   snprintf(buf, sizeof buf,
            "%d pixels in all, %.1f per letter, from %d to %d. bars: blue fewest, orange most",
            total, (double)total / NLETTERS, minc, maxc);
-  text(M, y, buf, 3, MUTED);
+  text(M, y, buf, 2, MUTED);
   y += 15 + 56;
 
   /* section 2 left: Hamming distance matrix */
   y0 = y;
-  text(M, y, "how different the letters are", 4, INK);
+  text(M, y, "hamming distance: how different the letters are", 2, INK);
   y += 20 + 14;
-  text(M, y, "hamming distance: cells that differ between two letters", 3, MUTED);
+  text(M, y, "the cells that differ between two letters", 2, MUTED);
   y += 15 + 28;
   {
     const int cs = 30, lab = 30;
@@ -307,10 +306,10 @@ static void write_infographic(const char *out)
 
     for (l = 0; l < NLETTERS; l++) {
       char name[2] = { (char)('a' + l), 0 };
-      int tw = text_width(name, 3);
+      int tw = text_width(name, 2);
 
-      text(mx + l * cs + (cs - tw) / 2, y + 4, name, 3, INK);
-      text(M + (lab - tw) / 2 - 4, my + l * cs + 8, name, 3, INK);
+      text(mx + l * cs + (cs - tw) / 2, y + 4, name, 2, INK);
+      text(M + (lab - tw) / 2 - 4, my + l * cs + 8, name, 2, INK);
     }
     for (r = 0; r < NLETTERS; r++) {
       int nn = nearest(r);
@@ -326,7 +325,7 @@ static void write_infographic(const char *out)
         col = dist_color(d, dlo, dhi);
         rect(px, py, cs - 1, cs - 1, col);
         snprintf(buf, sizeof buf, "%d", d);
-        text(px + (cs - 1 - text_width(buf, 2)) / 2, py + 10, buf, 2,
+        text(px + (cs - 1 - text_width(buf, 1)) / 2, py + 10, buf, 1,
              (d - dlo) * 3 < (dhi - dlo) ? WHITE : INK);
         if (dist[r][c] == dist[r][nn])
           frame(px, py, cs - 1, cs - 1, 2, INK);
@@ -340,32 +339,32 @@ static void write_infographic(const char *out)
       rect(mx + i * 2, y, 2, 16, dist_color((int)(d + 0.5), dlo, dhi));
     }
     snprintf(buf, sizeof buf, "%d", dlo);
-    text(mx, y + 26, buf, 3, INK);
+    text(mx, y + 26, buf, 2, INK);
     snprintf(buf, sizeof buf, "%d", dhi);
-    text(mx + 402 - text_width(buf, 3), y + 26, buf, 3, INK);
-    text(mx + 402 + 24, y, "outlined: nearest", 3, MUTED);
-    text(mx + 402 + 24, y + 22, "neighbour of the row", 3, MUTED);
+    text(mx + 402 - text_width(buf, 2), y + 26, buf, 2, INK);
+    text(mx + 402 + 24, y, "outlined: nearest", 2, MUTED);
+    text(mx + 402 + 24, y + 26, "neighbour of the row", 2, MUTED);
     y += 26 + 15;
     snprintf(buf, sizeof buf, "distances range %d to %d, mean %.2f over %d pairs",
              dlo, dhi, (double)dsum / npairs, npairs);
-    text(mx, y + 24, buf, 3, MUTED);
+    text(mx, y + 24, buf, 2, MUTED);
     ymax = y + 24 + 15;
   }
 
   /* section 2 right: closest pairs and cell usage */
   cx = M + 30 + NLETTERS * 30 + 72;
   y = y0;
-  text(cx, y, "closest pairs", 4, INK);
+  text(cx, y, "closest pairs", 2, INK);
   y += 20 + 14;
-  text(cx, y, "third grid: the two letters overlaid", 3, MUTED);
-  y += 15 + 10;
+  text(cx, y, "third grid: the two letters overlaid", 2, MUTED);
+  y += 20 + 14;
   x = cx;
   rect(x, y + 2, 12, 12, INK);
-  x += 20 + text(x + 20, y, "both", 3, MUTED) + 24;
+  x += 20 + text(x + 20, y, "both", 2, MUTED) + 24;
   rect(x, y + 2, 12, 12, ONLY_A);
-  x += 20 + text(x + 20, y, "first only", 3, MUTED) + 24;
+  x += 20 + text(x + 20, y, "first only", 2, MUTED) + 24;
   rect(x, y + 2, 12, 12, ONLY_B);
-  text(x + 20, y, "second only", 3, MUTED);
+  text(x + 20, y, "second only", 2, MUTED);
   y += 15 + 28;
   {
     const int cs = 9, gw = GRID * cs;
@@ -376,28 +375,28 @@ static void write_infographic(const char *out)
 
       x = cx;
       snprintf(lbl, sizeof lbl, "%c %c", 'a' + p->a, 'a' + p->b);
-      text(x, y + 14, lbl, 3, INK);
+      text(x, y + 14, lbl, 2, INK);
       x += 64;
       draw_letter(x, y, p->a, -1, cs, 1);
       x += gw + 12;
       draw_letter(x, y, p->b, -1, cs, 1);
       x += gw + 12;
-      text(x, y + 14, "=", 3, MUTED);
+      text(x, y + 14, "=", 2, MUTED);
       x += 9 + 12;
       draw_letter(x, y, p->a, p->b, cs, 1);
       x += gw + 20;
       snprintf(buf, sizeof buf, "%d", p->d);
-      text(x, y + 10, buf, 5, dist_color(p->d, dlo, dhi).r > 0xe0 ? INK : dist_color(p->d, dlo, dhi));
+      text(x, y + 10, buf, 2, dist_color(p->d, dlo, dhi).r > 0xe0 ? INK : dist_color(p->d, dlo, dhi));
       x += 40;
       snprintf(buf, sizeof buf, "%s", p->d == 1 ? "cell" : "cells");
-      text(x, y + 14, buf, 3, MUTED);
+      text(x, y + 14, buf, 2, MUTED);
       y += gw + 12;
     }
   }
   y += 36;
-  text(cx, y, "cell usage", 4, INK);
+  text(cx, y, "cell usage", 2, INK);
   y += 20 + 14;
-  text(cx, y, "how many letters use each cell", 3, MUTED);
+  text(cx, y, "how many letters use each cell", 2, MUTED);
   y += 15 + 24;
   {
     const int cs = 52;
@@ -413,13 +412,13 @@ static void write_infographic(const char *out)
 
         rect(cx + c * cs, y + r * cs, cs - 3, cs - 3, col);
         snprintf(buf, sizeof buf, "%d", u);
-        text(cx + c * cs + (cs - 3 - text_width(buf, 3)) / 2, y + r * cs + 17,
-             buf, 3, u * 2 > umax ? WHITE : INK);
+        text(cx + c * cs + (cs - 3 - text_width(buf, 2)) / 2, y + r * cs + (cs - 3 - 18) / 2,
+             buf, 2, u * 2 > umax ? WHITE : INK);
       }
     y += GRID * cs + 20;
-    text(cx, y, "rows 0-1: ascenders. rows 2-4: x-height.", 3, MUTED);
-    text(cx, y + 24, "g is the a flipped top to bottom.", 3, MUTED);
-    y += 24 + 15;
+    text(cx, y, "rows 0-1: ascenders. rows 2-4: x-height.", 2, MUTED);
+    text(cx, y + 28, "g is the a flipped top to bottom.", 2, MUTED);
+    y += 28 + 20;
   }
   if (y > ymax)
     ymax = y;

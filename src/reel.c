@@ -2,7 +2,7 @@
  * programs (factNNx) and filming them.
  *
  * reel starts each fact's window program in turn on the X display, sizes
- * its window to 1280 x 720 and copies the picture out with xcb. Then it
+ * its window to 1920 x 1080 and copies the picture out with xcb. Then it
  * presses the right arrow key in the window a few times, the way a
  * person would, so each fact also shows some of its neighbours: the
  * next prime gap, the next triangle, the next base. Each picture is held
@@ -14,7 +14,7 @@
  *   ./reel                      every factNNx found here, to twentysix.mp4
  *                               in 4K (3840 x 2160, 30 frames a second)
  *   ./reel -o out.mp4 1 26 47   only facts 1, 26 and 47
- *   ./reel -s 1 -o small.mp4    1280 x 720 instead (-s 2 for 2560 x 1440)
+ *   ./reel -s 1 -o small.mp4    1920 x 1080 instead
  *   ./reel -n 4                 press right 4 times in each fact (default 2)
  *   ./reel -t 0.75              every hold and slide 0.75 times as long
  *   ./reel -o - | ...           raw rgb24 frames to stdout, no ffmpeg
@@ -41,8 +41,8 @@
 
 #include "font.h"
 
-#define W 1280            /* the size each window is filmed at */
-#define H 720
+#define W 1920            /* the size each window is filmed at */
+#define H 1080
 #define NPIX (W * H * 3)
 #define MAXFACT 99
 
@@ -62,7 +62,7 @@ static double T_CARD = 4.5;     /* opening and closing cards */
 static xcb_connection_t *X;
 static xcb_screen_t *scr;
 static FILE *out;
-static int scale = 3, fps = 30, steps = 2;
+static int scale = 2, fps = 30, steps = 2;
 static long frames, total;        /* frames written, and expected (for the bar) */
 static unsigned char *up;         /* one scaled frame */
 
@@ -177,29 +177,29 @@ static void slide(const pic *a, const pic *b, double sec)
 }
 
 /* ------------------------------------------------------------------ */
-/* the cards: words in the 5x5 letters, numbers in the 5x7 digits      */
+/* the cards: words in the pixel font                                  */
 
 /* one character of the font, each pixel a u x u block with a gap;
  * returns the advance */
 static int glyph(pic *f, int x, int y, int u, char c, unsigned rgb)
 {
-  const char *rows[GRID];
-  int r, k, first, w = font_glyph((unsigned char)c, rows, &first), gap = u > 4 ? u / 5 : 0;
-  for (r = 0; r < GRID; r++)
-    for (k = 0; k < w; k++)
-      if (rows[r][first + k] == '#') fill(f, x + k * u, y + r * u, u - gap, u - gap, rgb);
-  return (w ? w + 1 : FONT_SPACE) * u;
+  const unsigned char *g = font_glyph((unsigned char)c);
+  int r, k, gap = u > 4 ? u / 5 : 0;
+  for (r = 0; r < FONT_H; r++)
+    for (k = 0; k < FONT_W; k++)
+      if (g[r] & 0x80 >> k) fill(f, x + k * u, y + r * u, u - gap, u - gap, rgb);
+  return FONT_W * u;
 }
 
-static int textw(const char *s, int u) { return font_width(s, strlen(s)) * u - u; }
+static int textw(const char *s, int u) { return font_width(s, strlen(s)) * u; }
 
 /* s centred at height y; letter i shows from time i * stagger, fading in */
 static void words(pic *f, int y, int u, const char *s, unsigned rgb, double t, double stagger)
 {
   int x = (W - textw(s, u)) / 2, i;
-  for (i = 0; s[i]; i++) {
+  for (i = 0; s[i]; i++, x += FONT_W * u) {
     double a = ease((t - i * stagger) / 0.35);
-    x += a > 0 ? glyph(f, x, y, u, s[i], mix(BG, rgb, a)) : font_advance((unsigned char)s[i]) * u;
+    if (a > 0) glyph(f, x, y, u, s[i], mix(BG, rgb, a));
   }
 }
 
@@ -226,9 +226,9 @@ static void opening(int nfacts, pic *last)
   for (i = 0; i < n; i++) {
     double t = (double)i / fps;
     fill(last, 0, 0, W, H, BG);
-    words(last, 192, 36, "26", HOT, t, 0.25);
-    words(last, 410, 16, "twentysix", FG, t - 0.7, 0.09);
-    words(last, 530, 8, line, DIM, t - 1.8, 0.04);
+    words(last, 250, 20, "26", HOT, t, 0.25);
+    words(last, 560, 8, "twentysix", FG, t - 0.7, 0.09);
+    words(last, 740, 4, line, DIM, t - 1.8, 0.04);
     emit(last);
   }
 }
@@ -241,14 +241,14 @@ static void closing(const pic *from)
   for (i = 0; i < n; i++) {
     double t = (double)i / fps, dark = ease((t - (T_CARD - 1.0)) / 1.0);
     fill(&f, 0, 0, W, H, BG);
-    words(&f, 200, 16, "twentysix", FG, t + 10, 0);
+    words(&f, 280, 8, "twentysix", FG, t + 10, 0);
     /* the alphabet, each letter lit in turn */
     for (k = 0; k < 26; k++) {
       double a = ease((t - 0.3 - k * 0.07) / 0.3);
-      int x = (W - 26 * 40) / 2 + k * 40 + (40 - (font_advance(az[k]) - 1) * 7) / 2;
-      glyph(&f, x, 400, 7, az[k], mix(CELL, k == 25 ? HOT : FG, a));
+      int x = (W - 26 * FONT_W * 7) / 2 + k * FONT_W * 7;
+      glyph(&f, x, 540, 7, az[k], mix(CELL, k == 25 ? HOT : FG, a));
     }
-    words(&f, 530, 6, "there is 26 letters in the alphabet", DIM, t - 2.2, 0.02);
+    words(&f, 760, 4, "there is 26 letters in the alphabet", DIM, t - 2.2, 0.02);
     if (dark > 0)
       for (k = 0; k < NPIX; k++) f.p[k] = (unsigned char)(f.p[k] * (1 - dark));
     if (i < nframes(T_SLIDE) && from) {   /* slide in over the last fact */

@@ -63,7 +63,7 @@ static void tile(int x, int base, int side, int u, unsigned fill, unsigned edge)
     }
   fw_frame(x, base - side * u, side * u, side * u, 1, edge);
   snprintf(buf, sizeof buf, "%d^2", side);
-  ctext(x, base + 4, side * u < 30 ? 30 : side * u, buf, edge);
+  ctext(x, base + 4, side * u < 4 * FW_CHAR_W ? 4 * FW_CHAR_W : side * u, buf, edge);
 }
 
 /* the width of a row of ways at block size u */
@@ -72,7 +72,7 @@ static int span(int (*r)[3], int cnt, int k, int u)
   int i, j, x = 0;
   for (i = 0; i < cnt; i++) {
     for (j = 0; j < k; j++)
-      if (r[i][j]) x += (r[i][j] * u < 30 ? 30 : r[i][j] * u) + 3 * FW_CHAR_W;
+      if (r[i][j]) x += (r[i][j] * u < 4 * FW_CHAR_W ? 4 * FW_CHAR_W : r[i][j] * u) + 3 * FW_CHAR_W;
     x += 9 * FW_CHAR_W;
   }
   return x;
@@ -97,7 +97,7 @@ static void row(int x0, int y0, int w, int hgt, int (*r)[3], int cnt, int k, uns
       if (!r[i][j]) continue;
       if (j && r[i][j - 1]) fw_text(x - gap + (gap - FW_CHAR_W) / 2, base - FW_CHAR_H, "+", DIM);
       tile(x, base, r[i][j], u, fill, edge);
-      x += (r[i][j] * u < 30 ? 30 : r[i][j] * u) + gap;
+      x += (r[i][j] * u < 4 * FW_CHAR_W ? 4 * FW_CHAR_W : r[i][j] * u) + gap;
     }
     snprintf(buf, sizeof buf, "= %d", n);
     fw_text(x - gap + 4, base - FW_CHAR_H, buf, n == 26 ? HOT : FG);
@@ -120,7 +120,7 @@ static void table(int x0, int y0, int w, int hgt, int k)
   if (nc < 1) return;
   cell = w / (nc + 1);
   if (cell > (hgt - FW_CHAR_H - 8) / (nr + 1)) cell = (hgt - FW_CHAR_H - 8) / (nr + 1);
-  if (cell > 36) cell = 36;
+  if (cell > 60) cell = 60;
   if (cell < 4) cell = 4;
   for (b = lo; b <= top; b++) {
     snprintf(buf, sizeof buf, "%d", b);
@@ -152,7 +152,7 @@ static void table(int x0, int y0, int w, int hgt, int k)
 
 static void section(int y, int w, int hgt, int k)
 {
-  int tablex = w * 11 / 20;
+  int tablex = w / 2;
   int (*r)[3] = k == 2 ? r2 : r3, cnt = k == 2 ? n2 : n3, i, len;
   char buf[300];
 

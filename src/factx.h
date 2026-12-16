@@ -21,10 +21,11 @@ enum { BG = 0x14161a, FG = 0xd8dee9, DIM = 0x6b7280, CELL = 0x2a2e36, ONE = 0x1c
  * y where the picture can start */
 static inline int fx_head(int w, int h, const char *title, const char *help)
 {
+  int y = MARGIN;
   fw_fill(0, 0, w, h, BG);
-  fw_text(MARGIN, MARGIN, title, FG);
-  fw_text(MARGIN, MARGIN + FW_CHAR_H + 4, help, DIM);
-  return MARGIN + 3 * (FW_CHAR_H + 4);
+  y += fw_wrap(MARGIN, y, w - 2 * MARGIN, title, FG);
+  y += fw_wrap(MARGIN, y, w - 2 * MARGIN, help, DIM);
+  return y + FW_CHAR_H;
 }
 
 /* text centred in a box w wide starting at x, if it fits */
@@ -57,20 +58,18 @@ static inline int fx_open(const char *prog, const char *title)
 }
 
 /* big text in the pixel font of font.h, each pixel a scale x scale
- * square (with a gap between squares once they are big). Returns the
- * width drawn. */
-static inline int fx_bigw(const char *s, int scale) { return font_width(s, strlen(s)) * scale - scale; }
+ * square (with a gap between squares once they are big). A character
+ * takes FONT_W x FONT_H squares; returns the width drawn. */
+static inline int fx_bigw(const char *s, int scale) { return font_width(s, strlen(s)) * scale; }
 
 static inline int fx_big(int x, int y, int scale, const char *s, unsigned rgb)
 {
-  const char *rows[GRID];
-  int x0 = x, w, first, r, c, sq = scale - (scale > 3);
-  for (; *s; s++) {
-    w = font_glyph((unsigned char)*s, rows, &first);
-    for (r = 0; r < GRID; r++)
-      for (c = 0; c < w; c++)
-        if (rows[r][first + c] == '#') fw_fill(x + c * scale, y + r * scale, sq, sq, rgb);
-    x += (w ? w + 1 : FONT_SPACE) * scale;
+  int x0 = x, r, c, sq = scale - (scale > 3);
+  for (; *s; s++, x += FONT_W * scale) {
+    const unsigned char *g = font_glyph((unsigned char)*s);
+    for (r = 0; r < FONT_H; r++)
+      for (c = 0; c < FONT_W; c++)
+        if (g[r] & 0x80 >> c) fw_fill(x + c * scale, y + r * scale, sq, sq, rgb);
   }
   return x - x0;
 }

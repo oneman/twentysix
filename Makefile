@@ -28,7 +28,7 @@ XCB_LIBS   := $(shell pkg-config --libs xcb)
 all: twentysix telephone primes proper facts reel
 	./twentysix .
 
-twentysix: src/twentysix.c src/png.c src/png.h src/font.h src/letters.h
+twentysix: src/twentysix.c src/png.c src/png.h src/font.h src/gui_font.h src/letters.h
 	$(CC) $(CFLAGS) -o $@ src/twentysix.c src/png.c $(LDLIBS)
 
 # the C program's tables are generated from the doc/ lookup files
@@ -50,32 +50,32 @@ facts: $(FACTS) $(FACTSX)
 fact01: src/fact01.c src/primegap.c src/primegap.h
 	$(CC) $(CFLAGS) -o $@ src/fact01.c src/primegap.c
 
-fact01x: src/fact01x.c src/primegap.c src/primegap.h src/factwin.c src/factwin.h src/font.h src/letters.h
+fact01x: src/fact01x.c src/primegap.c src/primegap.h src/factwin.c src/factwin.h src/font.h src/gui_font.h src/letters.h
 	$(CC) $(CFLAGS) $(XCB_CFLAGS) -o $@ src/fact01x.c src/primegap.c src/factwin.c $(XCB_LIBS)
 
 fact02: src/fact02.c
 	$(CC) $(CFLAGS) -o $@ src/fact02.c
 
-fact02x: src/fact02x.c src/factwin.c src/factwin.h src/font.h src/letters.h
+fact02x: src/fact02x.c src/factwin.c src/factwin.h src/font.h src/gui_font.h src/letters.h
 	$(CC) $(CFLAGS) $(XCB_CFLAGS) -o $@ src/fact02x.c src/factwin.c $(XCB_LIBS)
 
 fact03: src/fact03.c
 	$(CC) $(CFLAGS) -o $@ src/fact03.c
 
-fact03x: src/fact03x.c src/factwin.c src/factwin.h src/font.h src/letters.h
+fact03x: src/fact03x.c src/factwin.c src/factwin.h src/font.h src/gui_font.h src/letters.h
 	$(CC) $(CFLAGS) $(XCB_CFLAGS) -o $@ src/fact03x.c src/factwin.c $(XCB_LIBS)
 
 $(NEWFACTS): %: src/%.c
 	$(CC) $(CFLAGS) -o $@ $< -lm
 
-$(NEWFACTSX): %: src/%.c src/factwin.c src/factwin.h src/font.h src/letters.h
+$(NEWFACTSX): %: src/%.c src/factwin.c src/factwin.h src/font.h src/gui_font.h src/letters.h
 	$(CC) $(CFLAGS) $(XCB_CFLAGS) -o $@ $< src/factwin.c $(XCB_LIBS) -lm
 
 # the headers some of facts 30 to 58 share
 fact30x fact31x fact32x fact33x fact34x fact35x fact36x fact37x \
 fact38x fact39x fact40x fact41x fact42x fact43x fact44x fact45x fact46x \
 fact47x fact48x fact49x fact50x fact51x fact52x fact53x fact54x fact55x \
-fact56x fact57x fact58x: src/factx.h src/font.h src/letters.h
+fact56x fact57x fact58x: src/factx.h src/font.h src/gui_font.h src/letters.h
 fact31 fact31x: src/hexagram.h
 fact45 fact45x: src/bigmr.h
 fact56 fact57 fact58: src/pi.h
@@ -83,7 +83,7 @@ fact56x fact57x fact58x: src/pi.h src/pigrid.h
 
 # the movie: films every factNNx and writes twentysix.mp4 (needs ffmpeg);
 # tools/movie.sh runs it on Xvfb when there is no display
-reel: src/reel.c src/font.h src/letters.h
+reel: src/reel.c src/font.h src/gui_font.h src/letters.h
 	$(CC) $(CFLAGS) $(XCB_CFLAGS) -o $@ src/reel.c $(XCB_LIBS)
 
 movie: facts reel

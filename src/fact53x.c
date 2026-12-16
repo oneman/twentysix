@@ -76,7 +76,7 @@ static void draw(int w, int h)
     x += fx_big(x, y, sc, "1", FG);
     x += fx_big(x, y, sc, " = ", DIM);
     fx_big(x, y, sc, c, col);
-    y += 7 * sc;
+    y += 12 * sc;
     fw_text(MARGIN + 10, y, ok[n] ? "prime" : "not prime", col);
   }
 }

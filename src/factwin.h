@@ -8,15 +8,13 @@
 #define FACTWIN_H
 
 /* Text is the pixel font of font.h at FW_SCALE: each font pixel a 2 x 2
- * square. It is proportional; FW_CHAR_W is the advance of a digit or a
- * space, so columns of numbers still line up, and FW_CHAR_H the height of
- * a line of text (the glyphs are 10 pixels tall, 2 below the top). */
+ * square, so every character takes a cell FW_CHAR_W x FW_CHAR_H. */
 #define FW_SCALE 2
-#define FW_CHAR_W 8
-#define FW_CHAR_H 14
+#define FW_CHAR_W 16
+#define FW_CHAR_H 24
 
-#define FW_W 1280   /* the size the windows open at */
-#define FW_H 720
+#define FW_W 1920   /* the size the windows open at */
+#define FW_H 1080
 
 /* X keycodes (evdev) */
 enum { FW_ESCAPE = 9, FW_MINUS = 20, FW_EQUAL = 21, FW_Q = 24, FW_SPACE = 65, FW_TAB = 23, FW_RETURN = 36,

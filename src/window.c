@@ -21,10 +21,10 @@
 #include "window.h"
 
 #define MARGIN 12
-#define LABEL 72
+#define LABEL 128
 #define SCALE 2      /* text is the pixel font of font.h, each pixel 2 x 2 */
-#define CHAR_W 8     /* the advance of a digit or a space */
-#define CHAR_H 14
+#define CHAR_W 16    /* every character's cell */
+#define CHAR_H 24
 
 enum { BG = 0x14161a, FG = 0xd8dee9, DIM = 0x6b7280, HOT = 0xffb347,
        WORD = 0x8fd18f, MORSE = 0x7fb4ff, PEN = 0xe5a0ff, PIX = 0xf0f0f0,
@@ -59,23 +59,20 @@ static void fill(int x, int y, int w, int h, unsigned rgb)
 static int text(int x, int y, const char *s, size_t n, unsigned rgb)
 {
   xcb_rectangle_t r[256];
-  const char *rows[GRID];
-  int k = 0, x0 = x, first, w, row, c, e;
+  int k = 0, x0 = x, row, c, e;
 
-  y += 2;
   color(rgb);
-  for (; n && *s; s++, n--) {
-    w = font_glyph((unsigned char)*s, rows, &first);
-    for (row = 0; row < GRID; row++)
-      for (c = 0; c < w; c = e) {      /* one rectangle per run of pixels */
-        if (rows[row][first + c] != '#') { e = c + 1; continue; }
-        for (e = c; e < w && rows[row][first + e] == '#'; e++) ;
+  for (; n && *s; s++, n--, x += CHAR_W) {
+    const unsigned char *g = font_glyph((unsigned char)*s);
+    for (row = 0; row < FONT_H; row++)
+      for (c = 0; c < FONT_W; c = e) {      /* one rectangle per run of pixels */
+        if (!(g[row] & 0x80 >> c)) { e = c + 1; continue; }
+        for (e = c; e < FONT_W && g[row] & 0x80 >> e; e++) ;
         if (k == 256) { xcb_poly_fill_rectangle(X.c, X.pix, X.gc, k, r); k = 0; }
         r[k].x = x + c * SCALE; r[k].y = y + row * SCALE;
         r[k].width = (e - c) * SCALE; r[k].height = SCALE;
         k++;
       }
-    x += (w ? w + 1 : FONT_SPACE) * SCALE;
   }
   if (k) xcb_poly_fill_rectangle(X.c, X.pix, X.gc, k, r);
   return x - x0;
@@ -316,7 +313,7 @@ static int open_window(void)
   X.c = xcb_connect(NULL, NULL);
   if (xcb_connection_has_error(X.c)) { xcb_disconnect(X.c); return -1; }
   scr = xcb_setup_roots_iterator(xcb_get_setup(X.c)).data;
-  X.w = 1000; X.h = 720;
+  X.w = 1280; X.h = 960;
 
   X.win = xcb_generate_id(X.c);
   v[0] = BG;

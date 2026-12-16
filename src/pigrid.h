@@ -47,8 +47,8 @@ static int pg_draw(int x, int y, int w, int h, int n, const unsigned *col)
   pg_x = x + lab;
   pg_y = y;
   rows = (n + pg_cols - 1) / pg_cols;
-  s = (pg_cw - 4) / 4;
-  if (s > (pg_ch - 4) / 6) s = (pg_ch - 4) / 6;
+  s = (pg_cw - 4) / 7;
+  if (s > (pg_ch - 4) / 9) s = (pg_ch - 4) / 9;
   for (k = 1; k <= n; k++) {
     int cx, cy;
     unsigned fg = col[k] ? DARK : FG;
@@ -60,7 +60,7 @@ static int pg_draw(int x, int y, int w, int h, int n, const unsigned *col)
     fw_fill(cx, cy, pg_cw - 1, pg_ch - 1, col[k] ? col[k] : ONE);
     buf[0] = '0' + pg[k];
     buf[1] = 0;
-    if (s >= 2) fx_big(cx + (pg_cw - 3 * s) / 2, cy + (pg_ch - 5 * s) / 2, s, buf, fg);
+    if (s >= 2) fx_big(cx + (pg_cw - 7 * s) / 2, cy + (pg_ch - 9 * s) / 2 - s, s, buf, fg);
     else if (pg_cw >= FW_CHAR_W + 1 && pg_ch >= FW_CHAR_H - 2)
       fw_text(cx + (pg_cw - FW_CHAR_W) / 2, cy + (pg_ch - FW_CHAR_H) / 2, buf, fg);
     if (k == 1)                          /* the decimal point */
