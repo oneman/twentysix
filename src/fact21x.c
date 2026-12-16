@@ -80,7 +80,7 @@ static void table(void)
 
 static void ctext(int x, int y, int w, const char *s, unsigned rgb)
 {
-  fw_text(x + (w - (int)strlen(s) * FW_CHAR_W) / 2, y, s, rgb);
+  fw_text(x + (w - fw_textw(s)) / 2, y, s, rgb);
 }
 
 static void periodic(int x0, int y0, int c)
@@ -181,7 +181,8 @@ static void bar(int x, int y, int w, int bh, double pct, const char *label)
   int f = (int)(w * pct / 100), len;
   fw_fill(x, y, w, bh, GRID);
   fw_fill(x, y, f, bh, HOT);
-  len = snprintf(buf, sizeof buf, "%s %.1f%% iron", label, pct) * FW_CHAR_W;
+  snprintf(buf, sizeof buf, "%s %.1f%% iron", label, pct);
+  len = fw_textw(buf);
   if (len + 12 <= f) fw_text(x + 6, y + (bh - FW_CHAR_H) / 2, buf, DARK);
   else fw_text(x + f + 6, y + (bh - FW_CHAR_H) / 2, buf, FG);
 }
@@ -219,13 +220,13 @@ static void draw(int w, int h)
   y = top + (int)(9.8 * c) + 6;
   x = MARGIN;
   snprintf(buf, sizeof buf, "Z = %d %s   filling order:", z, SYM[z]);
-  fw_text(x, y, buf, FG);
-  x += ((int)strlen(buf) + 1) * FW_CHAR_W;
+  x += fw_text(x, y, buf, FG) + FW_CHAR_W;
+  int x1 = x;                       /* where wrapped lines start */
   for (k = 0; k < NSUB && e[k]; k++) {
     snprintf(buf, sizeof buf, "%d%c%d", sn[k], L[sl[k]], e[k]);
-    if (x + (int)strlen(buf) * FW_CHAR_W > MARGIN + cw) { x = MARGIN + 27 * FW_CHAR_W; y += FW_CHAR_H + 4; }
+    if (x + fw_textw(buf) > MARGIN + cw) { x = x1; y += FW_CHAR_H + 4; }
     fw_text(x, y, buf, k + 1 < NSUB && e[k + 1] ? BLKFG[sl[k]] : HOT);
-    x += ((int)strlen(buf) + 1) * FW_CHAR_W;
+    x += (fw_textw(buf) + 1 * FW_CHAR_W);
   }
   y += FW_CHAR_H + 8;
   {   /* short form: the subshells past the noble gas, by shell */
@@ -244,7 +245,7 @@ static void draw(int w, int h)
             len += snprintf(buf + len, sizeof buf - len, " %d%c%d", n, L[l], e[k]);
     if (grp[z]) snprintf(buf + len, sizeof buf - len, "   period %d, group %d", per[z], grp[z]);
     else snprintf(buf + len, sizeof buf - len, "   period %d, f-block", per[z]);
-    fw_fill(MARGIN - 3, y - 2, (int)strlen(buf) * FW_CHAR_W + 6, FW_CHAR_H + 4, z == 26 ? HOT : GRID);
+    fw_fill(MARGIN - 3, y - 2, fw_textw(buf) + 6, FW_CHAR_H + 4, z == 26 ? HOT : GRID);
     fw_text(MARGIN, y, buf, z == 26 ? DARK : FG);
   }
   y += FW_CHAR_H + 8;
@@ -252,19 +253,21 @@ static void draw(int w, int h)
   if (odd) {
     snprintf(buf, sizeof buf, "%s breaks the rule: its measured ground state differs%s", SYM[z],
              z == 24 ? " ([Ar] 3d5 4s1)" : z == 29 ? " ([Ar] 3d10 4s1)" : "");
-    fw_text(MARGIN, y, buf, BLKFG[3]);
+    y += fw_wrap(MARGIN, y, cw, buf, BLKFG[3]);
   } else if (z == 26)
-    fw_text(MARGIN, y, "18 in the argon core, then 4s (n+l = 4) takes 2 before 3d (n+l = 5) "
-            "takes 6: group 6 + 2 = 8", DIM);
+    y += fw_wrap(MARGIN, y, cw, "18 in the argon core, then 4s (n+l = 4) takes 2 before 3d "
+                 "(n+l = 5) takes 6: group 6 + 2 = 8", DIM);
+  else
+    y += FW_LINE;
 
   /* how much of the Earth is iron */
-  y += FW_CHAR_H + 16;
-  if (y + FW_CHAR_H + 2 * (FW_CHAR_H + 14) <= h) {
+  y += 10;
+  if (y + 2 * FW_LINE + 2 * (FW_CHAR_H + 14) <= h) {
     int bh = FW_CHAR_H + 8;
-    fw_text(MARGIN, y, "how much is iron (source: Guinness World Records, most common "
-            "element of the Earth by mass)", DIM);
-    bar(MARGIN, y + FW_CHAR_H + 6, cw, bh, 32.1, "the Earth's mass:");
-    bar(MARGIN, y + FW_CHAR_H + 12 + bh, cw, bh, 88.8, "the Earth's core:");
+    y += fw_wrap(MARGIN, y, cw, "how much is iron (source: Guinness World Records, most "
+                 "common element of the Earth by mass)", DIM);
+    bar(MARGIN, y + 3, cw, bh, 32.1, "the Earth's mass:");
+    bar(MARGIN, y + 9 + bh, cw, bh, 88.8, "the Earth's core:");
   }
 }
 
@@ -294,7 +297,7 @@ int main(int argc, char **argv)
     z = v;
   }
   table();
-  if (fw_open("twentysix fact 21: iron, element 26", 1000, 640)) {
+  if (fw_open("twentysix fact 21: iron, element 26", FW_W, FW_H)) {
     fputs("fact21x: cannot open the X display\n", stderr);
     return 1;
   }

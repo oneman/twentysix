@@ -72,7 +72,7 @@ static void draw(int w, int h)
     for (i = Y(left(k * HALF)); i < py + ph; i += 6) fw_line(x, i, x, i + 2, 1, DIM);
     if (k <= 3) fw_line(px, Y(left(k * HALF)), x, Y(left(k * HALF)), 1, k == 1 ? DIM : GRID);
     snprintf(buf, sizeof buf, k == 1 ? "T" : "%dT", k);
-    fw_text(x - (int)strlen(buf) * FW_CHAR_W / 2, py + ph - FW_CHAR_H - 4, buf, DIM);
+    fw_text(x - fw_textw(buf) / 2, py + ph - FW_CHAR_H - 4, buf, DIM);
   }
   fw_text(X(HALF) + 30, Y(0.5) + 6, "half left after T = 717,000 years", FG);
   /* the curves */
@@ -168,7 +168,7 @@ int main(int argc, char **argv)
     u = ((s >> 11) + 0.5) / 9007199254740992.0;
     tdecay[i] = -HALF * log2(u);
   }
-  if (fw_open("twentysix fact 23: aluminium-26", 1000, 640)) {
+  if (fw_open("twentysix fact 23: aluminium-26", FW_W, FW_H)) {
     fputs("fact23x: cannot open the X display\n", stderr);
     return 1;
   }

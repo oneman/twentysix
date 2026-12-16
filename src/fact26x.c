@@ -42,18 +42,25 @@ static const struct group {
 };
 #define NG (int)(sizeof groups / sizeof *groups)
 
-/* s in lines of at most cols characters, broken at spaces, centred */
+/* s in lines at most w wide, broken at spaces, centred */
 static void wrap(int x, int y, int w, const char *s, unsigned rgb)
 {
-  int cols = w / FW_CHAR_W, len = strlen(s);
+  int len = strlen(s);
   char line[64];
-  while (len > 0 && cols > 0) {
-    int k = len <= cols ? len : cols;
-    if (k < len) { while (k > 0 && s[k] != ' ') k--; if (!k) k = cols; }
-    if (k > 63) k = 63;
+  while (len > 0 && w >= 4 * FW_CHAR_W) {
+    int k = 0, fit = 0;
+    while (k < len && k < 63) {       /* the most whole words that fit */
+      k++;
+      memcpy(line, s, k);
+      line[k] = 0;
+      if (fw_textw(line) > w) { k--; break; }
+      if (k == len || s[k] == ' ') fit = k;
+    }
+    if (fit) k = fit;
+    if (!k) k = 1;
     memcpy(line, s, k);
     line[k] = 0;
-    fw_text(x + (w - k * FW_CHAR_W) / 2, y, line, rgb);
+    fw_text(x + (w - fw_textw(line)) / 2, y, line, rgb);
     y += FW_CHAR_H + 1;
     s += k; len -= k;
     while (*s == ' ') { s++; len--; }
@@ -98,8 +105,8 @@ static void draw(int w, int h)
       fw_fill(x + 1, y, bw - 2, 24, groups[g].fill);
       fw_frame(x + 1, y, bw - 2, 24, 1, groups[g].edge);
       snprintf(buf, sizeof buf, "%d", num + 1);
-      if ((int)strlen(buf) * FW_CHAR_W < bw - 2)
-        fw_text(x + (bw - (int)strlen(buf) * FW_CHAR_W) / 2, y + 6, buf, num == 25 ? HOT : FG);
+      if (fw_textw(buf) < bw - 2)
+        fw_text(x + (bw - fw_textw(buf)) / 2, y + 6, buf, num == 25 ? HOT : FG);
     }
   y += 24 + 8;
   x = MARGIN;
@@ -107,10 +114,10 @@ static void draw(int w, int h)
     sum += groups[g].count;
     snprintf(buf, sizeof buf, "%d %s ", groups[g].count, g + 1 < NG ? "+" : "=");
     fw_text(x, y, buf, FG);
-    x += (int)strlen(buf) * FW_CHAR_W;
+    x += fw_textw(buf);
   }
   snprintf(buf, sizeof buf, "%d", sum);
-  fw_fill(x - 2, y - 1, (int)strlen(buf) * FW_CHAR_W + 4, FW_CHAR_H + 2, HOT);
+  fw_fill(x - 2, y - 1, fw_textw(buf) + 4, FW_CHAR_H + 2, HOT);
   fw_text(x, y, buf, DARK);
   y += LINE;
   fw_text(MARGIN, y, "masses divided by the Planck mass; Baez calls 26 his best guess, and "
@@ -131,7 +138,7 @@ int main(int argc, char **argv)
     fputs("usage: fact26x\n", stderr);
     return 2;
   }
-  if (fw_open("twentysix fact 26: Baez's 26 dimensionless constants", 1000, 640)) {
+  if (fw_open("twentysix fact 26: Baez's 26 dimensionless constants", FW_W, FW_H)) {
     fputs("fact26x: cannot open the X display\n", stderr);
     return 1;
   }

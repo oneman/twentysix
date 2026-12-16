@@ -62,27 +62,21 @@ static void draw(int w, int h)
   snprintf(a, sizeof a, "%d", n);
   snprintf(b, sizeof b, "%d", rev(n));
   snprintf(c, sizeof c, "%ld", val);
-  sc = (w - 2 * MARGIN) / ((int)(strlen(a) + strlen(b) + strlen(c) + 7) * 6);
+  sc = (w - 2 * MARGIN - 20) / (fx_bigw(a, 1) + fx_bigw(b, 1) + fx_bigw(c, 1) + fx_bigw(" x  +  1  = ", 1));
   if (sc > 12) sc = 12;
   if (sc < 2) sc = 2;
   y += 3 * FW_CHAR_H;
   x = MARGIN + 10;
   {
     unsigned col = ok[n] ? HOT : DIM;
-    x += fx_big(x, y, sc, a, FG) + 2 * sc;
-    fw_line(x + sc, y + 2 * sc, x + 4 * sc, y + 5 * sc, sc / 2 + 1, DIM);
-    fw_line(x + 4 * sc, y + 2 * sc, x + sc, y + 5 * sc, sc / 2 + 1, DIM);
-    x += 7 * sc;
-    x += fx_big(x, y, sc, b, FG) + 2 * sc;
-    fw_fill(x + sc, y + 3 * sc + sc / 4, 4 * sc, sc / 2 + 1, DIM);
-    fw_fill(x + 3 * sc - sc / 4, y + sc + sc / 2, sc / 2 + 1, 4 * sc, DIM);
-    x += 7 * sc;
-    x += fx_big(x, y, sc, "1", FG) + 2 * sc;
-    fw_fill(x + sc, y + 2 * sc + sc / 2, 4 * sc, sc / 2 + 1, DIM);
-    fw_fill(x + sc, y + 4 * sc, 4 * sc, sc / 2 + 1, DIM);
-    x += 7 * sc;
+    x += fx_big(x, y, sc, a, FG);
+    x += fx_big(x, y, sc, " x ", DIM);
+    x += fx_big(x, y, sc, b, FG);
+    x += fx_big(x, y, sc, " + ", DIM);
+    x += fx_big(x, y, sc, "1", FG);
+    x += fx_big(x, y, sc, " = ", DIM);
     fx_big(x, y, sc, c, col);
-    y += 9 * sc;
+    y += 7 * sc;
     fw_text(MARGIN + 10, y, ok[n] ? "prime" : "not prime", col);
   }
 }

@@ -110,8 +110,12 @@ static void draw(int w, int h)
   x = MARGIN;
   fw_text(x, y, "even self-dual lattices come in multiples of 8 dimensions;", DIM); y += FW_CHAR_H + 4;
   fw_text(x, y, "in 16 there are just two, each with 480 roots:", DIM); y += FW_CHAR_H + 8;
-  fw_text(x, y, "E8 + E8   2 x 240 = 480 roots, + 16 = 496 = 2 x 248", FG); y += FW_CHAR_H + 4;
-  fw_text(x, y, "D16+      4 x C(16,2) = 480 roots, + 16 = 496 = 32 x 31 / 2", FG); y += FW_CHAR_H + 4;
+  fw_text(x, y, "E8 + E8", FG);
+  fw_text(x + fw_textw("E8 + E8   "), y, "2 x 240 = 480 roots, + 16 = 496 = 2 x 248", FG);
+  y += FW_CHAR_H + 4;
+  fw_text(x, y, "D16+", FG);
+  fw_text(x + fw_textw("E8 + E8   "), y, "4 x C(16,2) = 480 roots, + 16 = 496 = 32 x 31 / 2", FG);
+  y += FW_CHAR_H + 4;
   fw_text(x, y, "gauge groups E8 x E8 and SO(32), both of dimension 496", HOT);
 
   /* E8's 240 roots in the Coxeter plane */

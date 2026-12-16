@@ -44,7 +44,7 @@ static void shape(int i, int *bw, int *bh) { *bw = ipow(base, i / 2); *bh = ipow
 
 static void ctext(int x, int y, int w, const char *s, unsigned rgb)
 {
-  int tw = (int)strlen(s) * FW_CHAR_W;
+  int tw = fw_textw(s);
   if (w >= tw + 2) fw_text(x + (w - tw) / 2, y, s, rgb);
   else if (w >= FW_CHAR_W) fw_text(x, y, s, rgb);
 }
@@ -101,7 +101,7 @@ static void draw(int w, int h)
   top = MARGIN + 3 * (FW_CHAR_H + 4);
   snprintf(buf, sizeof buf, "%d in base %d is", n, base);
   fw_text(MARGIN, top + 8, buf, FG);
-  x = MARGIN + ((int)strlen(buf) + 2) * FW_CHAR_W;
+  x = MARGIN + (fw_textw(buf) + 2 * FW_CHAR_W);
   for (i = 0; i < k; i++) {
     int e = k - 1 - i;
     char pv[24];
@@ -203,7 +203,7 @@ int main(int argc, char **argv)
     }
     if (i == 1) n = a; else base = a;
   }
-  if (fw_open("twentysix fact 10: 26 in other bases", 1000, 640)) {
+  if (fw_open("twentysix fact 10: 26 in other bases", FW_W, FW_H)) {
     fputs("fact10x: cannot open the X display\n", stderr);
     return 1;
   }

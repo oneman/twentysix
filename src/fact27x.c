@@ -62,7 +62,7 @@ static void label(int x, int y, int w, int h, int num, unsigned rgb)
   char buf[16];
   int tw;
   snprintf(buf, sizeof buf, "%d", num);
-  tw = (int)strlen(buf) * FW_CHAR_W;
+  tw = fw_textw(buf);
   if (w >= tw + 2 && h >= FW_CHAR_H - 2)
     fw_text(x + (w - tw) / 2, y + (h - FW_CHAR_H) / 2 + 1, buf, num == 26 ? HOT : rgb);
 }
@@ -145,7 +145,7 @@ static void drawspine(int x0, int y0, int wmax, int hmax)
 
 static void draw(int w, int h)
 {
-  int top = MARGIN + 3 * LINE, bottom = 3 * LINE + 6, half = (w - 3 * MARGIN) / 2, y;
+  int top = MARGIN + 3 * LINE, bottom = 3 * LINE + 6, half = (w - 3 * MARGIN) / 2, x, y;
 
   fw_fill(0, 0, w, h, BG);
   fw_text(MARGIN, MARGIN, "fact 27: each human foot has 26 bones (7 tarsals, 5 metatarsals, "
@@ -168,12 +168,13 @@ static void draw(int w, int h)
   drawspine(2 * MARGIN + half, top + LINE + 4, half, h - top - LINE - bottom - 12);
 
   y = h - bottom + 4;
-  fw_text(MARGIN, y, "foot:  7 + 5 + 14 =", FG);
-  fw_fill(MARGIN + 20 * FW_CHAR_W - 2, y - 1, 2 * FW_CHAR_W + 4, FW_CHAR_H + 2, HOT);
-  fw_text(MARGIN + 20 * FW_CHAR_W, y, "26", DARK);
-  fw_text(2 * MARGIN + half, y, "spine: 7 + 12 + 5 = 24 vertebrae, + sacrum + coccyx =", FG);
-  fw_fill(2 * MARGIN + half + 55 * FW_CHAR_W - 2, y - 1, 2 * FW_CHAR_W + 4, FW_CHAR_H + 2, HOT);
-  fw_text(2 * MARGIN + half + 55 * FW_CHAR_W, y, "26", DARK);
+  x = MARGIN + fw_text(MARGIN, y, "foot:  7 + 5 + 14 = ", FG);
+  fw_fill(x - 2, y - 1, 2 * FW_CHAR_W + 4, FW_CHAR_H + 2, HOT);
+  fw_text(x, y, "26", DARK);
+  x = 2 * MARGIN + half;
+  x += fw_text(x, y, "spine: 7 + 12 + 5 = 24 vertebrae, + sacrum + coccyx = ", FG);
+  fw_fill(x - 2, y - 1, 2 * FW_CHAR_W + 4, FW_CHAR_H + 2, HOT);
+  fw_text(x, y, "26", DARK);
   y += LINE + 4;
   fw_text(MARGIN, y, "sources: LibreTexts Medicine, \"Tarsals, Metatarsals and Phalanges "
           "(The Foot)\"; https://en.wikipedia.org/wiki/Human_bones", DIM);
@@ -191,7 +192,7 @@ int main(int argc, char **argv)
     fputs("usage: fact27x\n", stderr);
     return 2;
   }
-  if (fw_open("twentysix fact 27: the 26 bones of a foot and of the spine", 1000, 640)) {
+  if (fw_open("twentysix fact 27: the 26 bones of a foot and of the spine", FW_W, FW_H)) {
     fputs("fact27x: cannot open the X display\n", stderr);
     return 1;
   }

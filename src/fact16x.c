@@ -180,9 +180,9 @@ static void draw(int w, int h)
   y = top;
   fw_text(x, y, "the proper faces, a ring on each:", DIM);
   y += FW_CHAR_H + 6;
-  fw_text(x, y, "8 corners + 12 edges + 6 faces =", FG);
-  fw_fill(x + 33 * FW_CHAR_W - 3, y - 2, 2 * FW_CHAR_W + 6, FW_CHAR_H + 4, HOT);
-  fw_text(x + 33 * FW_CHAR_W, y, "26", DARK);
+  i = x + fw_text(x, y, "8 corners + 12 edges + 6 faces = ", FG);
+  fw_fill(i - 3, y - 2, 2 * FW_CHAR_W + 6, FW_CHAR_H + 4, HOT);
+  fw_text(i, y, "26", DARK);
   y += FW_CHAR_H + 6;
   fw_text(x, y, "joined in pairs through the middle:", DIM);
   y += FW_CHAR_H + 6;
@@ -198,9 +198,9 @@ static void draw(int w, int h)
       vecstr(vb, pt[i]);
       snprintf(buf, sizeof buf, "%s %s axis", vb, kname[k]);
       fw_fill(x, y + 2, 10, 10, !line || lit ? kcol[k] : GREY);
-      if (line == i + 1) fw_frame(x - 3, y - 2, ((int)strlen(buf) + 3) * FW_CHAR_W + 6, FW_CHAR_H + 4, 1, FG);
+      if (line == i + 1) fw_frame(x - 3, y - 2, (fw_textw(buf) + 3 * FW_CHAR_W) + 6, FW_CHAR_H + 4, 1, FG);
       fw_text(x + 3 * FW_CHAR_W, y, buf, !line || lit ? FG : DIM);
-      if (lit) fw_text(x + 3 * FW_CHAR_W + ((int)strlen(buf) + 2) * FW_CHAR_W, y, "<", FG);
+      if (lit) fw_text(x + 3 * FW_CHAR_W + (fw_textw(buf) + 2 * FW_CHAR_W), y, "<", FG);
       y += FW_CHAR_H + 4;
     }
   y += FW_CHAR_H;
@@ -258,7 +258,7 @@ int main(int argc, char **argv)
     int lead = d[0] ? d[0] : d[1] ? d[1] : d[2];
     if (lead == 1) memcpy(pt[np++], d, sizeof d);
   }
-  if (fw_open("twentysix fact 16: the 26 faces of a cube", 1000, 640)) {
+  if (fw_open("twentysix fact 16: the 26 faces of a cube", FW_W, FW_H)) {
     fputs("fact16x: cannot open the X display\n", stderr);
     return 1;
   }

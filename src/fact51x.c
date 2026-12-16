@@ -50,7 +50,8 @@ static void draw(int w, int h)
     if (i % 10 == 0 || i == 1 || i == 26 || i == 29) {
       snprintf(buf, sizeof buf, "%d", i);
       fw_fill(x, yl - 3, 1, 8, DIM);
-      fx_ctext(x - 20, yl + 8, 40, buf, i == 26 || i == 29 ? HOT : DIM);
+      if (i != 30 || u >= 2 * FW_CHAR_W + 6)   /* 30 would run into 29 */
+        fx_ctext(x - 20, yl + 8, 40, buf, i == 26 || i == 29 ? HOT : DIM);
     }
   }
   for (i = 0; i < npr && pr[i] <= LAST; i++) {

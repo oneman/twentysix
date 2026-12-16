@@ -36,7 +36,7 @@ static int len(unsigned v) { int d = 1; while (v >= 10) { v /= 10; d++; } return
 
 static void label(int x, int y, int cell, const char *s, unsigned rgb)
 {
-  int w = (int)strlen(s) * FW_CHAR_W;
+  int w = fw_textw(s);
   if (cell >= w + 4 && cell >= FW_CHAR_H + 2)
     fw_text(x + (cell - w) / 2, y, s, rgb);
 }
@@ -166,7 +166,7 @@ int main(int argc, char **argv)
   }
   for (v = 4; v <= MAXV && k < MAXN; v++)
     if (spf[v] < v && isprime(v / spf[v])) { ord[v] = ++k; semi[k] = v; }
-  if (fw_open("twentysix fact 3: the 10th semiprime", 1000, 640)) {
+  if (fw_open("twentysix fact 3: the 10th semiprime", FW_W, FW_H)) {
     fputs("fact03x: cannot open the X display\n", stderr);
     return 1;
   }

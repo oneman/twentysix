@@ -171,7 +171,7 @@ int main(int argc, char **argv)
     fprintf(stderr, "fact30x: %s is not a difference of two cubes up to %d\n", argv[1], MAXV);
     return 2;
   }
-  if (fw_open("twentysix fact 30: 26 = 3^3 - 1^3", 1000, 640)) {
+  if (fw_open("twentysix fact 30: 26 = 3^3 - 1^3", FW_W, FW_H)) {
     fputs("fact30x: cannot open the X display\n", stderr);
     return 1;
   }

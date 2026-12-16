@@ -47,7 +47,7 @@ static int dates(int h)
 
 static void centre(int x, int y, int w, const char *s, unsigned rgb)
 {
-  int tw = (int)strlen(s) * FW_CHAR_W;
+  int tw = fw_textw(s);
   if (tw <= w) fw_text(x + (w - tw) / 2, y, s, rgb);
 }
 
@@ -75,7 +75,7 @@ static void draw(int w, int h)
   fw_line(x0 + cw / 2, y + 2, x0 + cw / 2, y + 14, 2, HOT);
   fw_line(x0 + (NZ - 1) * cw + cw / 2, y + 2, x0 + (NZ - 1) * cw + cw / 2, y + 14, 2, HOT);
   snprintf(buf, sizeof buf, "UTC-12 to UTC+14: 14 - (-12) = 26 hours");
-  tw = (int)strlen(buf) * FW_CHAR_W;
+  tw = fw_textw(buf);
   fw_fill(x0 + (NZ * cw - tw) / 2 - 6, y, tw + 12, 16, BG);
   fw_text(x0 + (NZ * cw - tw) / 2, y + 2, buf, HOT);
 
@@ -90,7 +90,7 @@ static void draw(int w, int h)
     fw_fill(x + 1, y + LINE, cw - 2, ch, fill[d + 1]);
     if (off == WEST || off == EAST) fw_frame(x + 1, y + LINE, cw - 2, ch, 2, HOT);
     snprintf(buf, sizeof buf, "%02d:00", lt);
-    if ((int)strlen(buf) * FW_CHAR_W > cw - 4) buf[2] = 0;
+    if (fw_textw(buf) > cw - 4) buf[2] = 0;
     centre(x, y + LINE + 5, cw, buf, FG);
     centre(x, y + LINE + ch - FW_CHAR_H - 4, cw, dname[d + 1], ink[d + 1]);
   }
@@ -101,7 +101,7 @@ static void draw(int w, int h)
                                         "D+1 the day after" };
     fw_fill(x, y + 1, 10, 10, fill[k]);
     fw_text(x + 14, y, long_name[k], ink[k]);
-    x += ((int)strlen(long_name[k]) + 5) * FW_CHAR_W;
+    x += (fw_textw(long_name[k]) + 5 * FW_CHAR_W);
   }
   y += LINE + 4;
   snprintf(buf, sizeof buf, "at %02d:00 UTC %d dates are in use%s", hr, dates(hr),
@@ -168,7 +168,7 @@ int main(int argc, char **argv)
     }
     hr = a;
   }
-  if (fw_open("twentysix fact 28: time zones 26 hours apart", 1000, 640)) {
+  if (fw_open("twentysix fact 28: time zones 26 hours apart", FW_W, FW_H)) {
     fputs("fact28x: cannot open the X display\n", stderr);
     return 1;
   }

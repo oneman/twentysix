@@ -77,7 +77,7 @@ static void draw(int w, int h)
   /* the isochrons: x Al-27/Mg-24 from 0 to 100, y the Mg-26 excess in
    * parts per 10,000 of the normal ratio */
   px0 = w / 3 + 6 * FW_CHAR_W + 10;
-  pw = w - MARGIN - 70 - px0;
+  pw = w - MARGIN - 10 - fw_textw("first solids") - px0;
   ph = h - top - MARGIN - 3 * FW_CHAR_H - 10;
   py0 = top + ph;
   fw_frame(px0, top, pw, ph, 1, CELL);
@@ -86,7 +86,7 @@ static void draw(int w, int h)
     fw_line(gx, top, gx, py0, 1, ONE);
     fw_line(px0, gy, px0 + pw, gy, 1, ONE);
     snprintf(buf, sizeof buf, "%d", i * 20);
-    fw_text(gx - (int)strlen(buf) * FW_CHAR_W / 2, py0 + 6, buf, DIM);
+    fw_text(gx - fw_textw(buf) / 2, py0 + 6, buf, DIM);
     snprintf(buf, sizeof buf, "%.4f", base * (1 + ymax * i / 5 / 1e4));
     fw_text(px0 - 6 * FW_CHAR_W - 6, gy - FW_CHAR_H / 2, buf, DIM);
   }

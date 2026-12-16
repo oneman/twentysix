@@ -140,7 +140,7 @@ static void draw(int w, int h)
   fx_ctext(w / 2, y, w / 2, buf, HOT); y += FW_CHAR_H + 6;
   /* colour key */
   {
-    int kx = w / 2 + 40, kw = w / 2 - 80 - MARGIN;
+    int kx = w / 2 + 40, kw = w / 2 - 46 - MARGIN - fw_textw("6.4 keV");
     for (i = 0; i < kw; i++) fw_fill(kx + i, y, 1, 10, heat(LINE * i / kw));
     fw_text(kx - 4 * FW_CHAR_W, y - 2, "0", DIM);
     fw_text(kx + kw + 6, y - 2, "6.4 keV", DIM);

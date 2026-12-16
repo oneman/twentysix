@@ -57,8 +57,8 @@ static void square(int x, int y, int cell, unsigned i, unsigned sum, unsigned rg
   fw_fill(x + pad, y + pad, cell - 2 * pad, cell - 2 * pad, lit ? rgb : dim(rgb));
   if (sum == 26) snprintf(buf, sizeof buf, "%c", 'a' + i);
   else snprintf(buf, sizeof buf, "%u", i + 1);
-  if (cell >= (int)strlen(buf) * FW_CHAR_W + 4 && cell >= FW_CHAR_H + 2)
-    fw_text(x + (cell - (int)strlen(buf) * FW_CHAR_W) / 2, y + (cell - FW_CHAR_H) / 2 + 1,
+  if (cell >= fw_textw(buf) + 4 && cell >= FW_CHAR_H + 2)
+    fw_text(x + (cell - fw_textw(buf)) / 2, y + (cell - FW_CHAR_H) / 2 + 1,
             buf, lit ? DARK : FG);
 }
 
@@ -145,8 +145,7 @@ static void draw(int w, int h)
   }
 
   /* the running sums, this one lit and 26 always marked */
-  fw_text(MARGIN, y, "running sums of the odd primes:", DIM);
-  x = MARGIN + 32 * FW_CHAR_W;
+  x = MARGIN + fw_text(MARGIN, y, "running sums of the odd primes: ", DIM);
   for (k = 0, sum = 0; k < MAXN; k++) {
     sum += odd[k];
     len = snprintf(buf, sizeof buf, "%u", sum);
@@ -188,7 +187,7 @@ int main(int argc, char **argv)
     for (d = 3; d * d <= c && c % d; d += 2) ;
     if (d * d > c) odd[k++] = c;
   }
-  if (fw_open("twentysix fact 2: the sum of the first four odd primes", 1000, 640)) {
+  if (fw_open("twentysix fact 2: the sum of the first four odd primes", FW_W, FW_H)) {
     fputs("fact02x: cannot open the X display\n", stderr);
     return 1;
   }

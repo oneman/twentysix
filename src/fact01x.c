@@ -71,7 +71,7 @@ static void bars(const struct primegap *g, int x0, int y0, int w, int h)
     }
     if (label) {
       snprintf(buf, sizeof buf, "#%u", i);
-      fw_text(x + (bw - (int)strlen(buf) * FW_CHAR_W) / 2, y0 + 4, buf,
+      fw_text(x + (bw - fw_textw(buf)) / 2, y0 + 4, buf,
               i == g->index ? EDGE : DIM);
     }
     p = q;
@@ -118,7 +118,7 @@ static void draw(int w, int h)
       fw_text(x + (cell - ndigits(n) * FW_CHAR_W) / 2, ty, buf, fg);
       if (prime && cell >= 2 * FW_CHAR_H + 6) {
         snprintf(buf, sizeof buf, "#%u", index_of[n]);
-        fw_text(x + (cell - (int)strlen(buf) * FW_CHAR_W) / 2, ty + FW_CHAR_H + 1, buf,
+        fw_text(x + (cell - fw_textw(buf)) / 2, ty + FW_CHAR_H + 1, buf,
                 n == g->p || n == g->q ? EDGE : DIM);
       }
     }
@@ -200,7 +200,7 @@ int main(int argc, char **argv)
             "below %d\n", MAXSIZE, MAXQ);
     return 2;
   }
-  if (fw_open("twentysix fact 1: the first prime gap of size 5", 1000, 640)) {
+  if (fw_open("twentysix fact 1: the first prime gap of size 5", FW_W, FW_H)) {
     fputs("fact01x: cannot open the X display\n", stderr);
     return 1;
   }

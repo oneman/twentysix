@@ -89,7 +89,7 @@ static void draw(int w, int h)
 
   xn = x0 + 4 * FW_CHAR_W;               /* symbol */
   xb = xn + 21 * FW_CHAR_W;              /* bars start */
-  xd = w - MARGIN - 60;                  /* dots for the happy family */
+  xd = w - MARGIN - 18 - fw_textw("inside m");                 /* dots for the happy family */
   xt = xd - 100;                         /* the Monster's end of the lines */
   xe = xt - 30;                          /* bars end at 54 digits */
   if (xe < xb + 60) xe = xb + 60;
@@ -99,7 +99,7 @@ static void draw(int w, int h)
     int x = xb + (int)((xe - xb) * i / 54.0);
     fw_line(x, top - 4, x, bot, 1, GRID);
     snprintf(buf, sizeof buf, i ? "10^%d" : "1", i);
-    fw_text(x - (int)strlen(buf) * FW_CHAR_W / 2, top - 4 - FW_CHAR_H, buf, DIM);
+    fw_text(x - fw_textw(buf) / 2, top - 4 - FW_CHAR_H, buf, DIM);
   }
 
   y = top;
@@ -123,7 +123,7 @@ static void draw(int w, int h)
       bw = (int)((xe - xb) * lg[i] / 54.0);
       fw_fill(xb, y + (rh > 6), bw, rh - 2 * (rh > 6), BAR[g]);
       snprintf(buf, sizeof buf, "%d", digits);
-      len = (int)strlen(buf) * FW_CHAR_W;
+      len = fw_textw(buf);
       if (bw > len + 8)
         fw_text(xb + bw - len - 4, y + (rh - FW_CHAR_H) / 2, buf, INK[g]);
       if (!strcmp(G[i].sym, "M")) { mx = xb + bw; my = y + rh / 2; }
@@ -157,7 +157,7 @@ static void draw(int w, int h)
     static const char *n[4] = { "6 pariahs", "5", "7", "8" };
     snprintf(buf, sizeof buf, "%s%s", n[gen % 4], gen < 4 ? " + " : " = ");
     fw_text(x0, y, buf, INK[gen % 4]);
-    x0 += (int)strlen(buf) * FW_CHAR_W;
+    x0 += fw_textw(buf);
     if (gen == 3) {
       fw_text(x0, y, "(20 in the happy family) + ", DIM);
       x0 += 27 * FW_CHAR_W;
@@ -184,7 +184,7 @@ int main(int argc, char **argv)
   }
   for (i = 0; i < NG; i++)
     for (j = 0; j < NP; j++) lg[i] += G[i].e[j] * log10((double)prime[j]);
-  if (fw_open("twentysix fact 18: the 26 sporadic groups", 1000, 640)) {
+  if (fw_open("twentysix fact 18: the 26 sporadic groups", FW_W, FW_H)) {
     fputs("fact18x: cannot open the X display\n", stderr);
     return 1;
   }

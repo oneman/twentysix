@@ -31,7 +31,7 @@ static int gcd(int a, int b) { while (b) { int t = a % b; a = b; b = t; } return
 
 static void ctext(int x, int y, int w, const char *s, unsigned rgb)
 {
-  int tw = (int)strlen(s) * FW_CHAR_W;
+  int tw = fw_textw(s);
   if (w >= tw + 2) fw_text(x + (w - tw) / 2, y, s, rgb);
 }
 
@@ -46,7 +46,7 @@ static int rects(int x0, int y0, int w, int s, int draw)
     if (n % d) continue;
     rw = c * s; rh = d * s + FW_CHAR_H + 4;
     snprintf(buf, sizeof buf, "%d x %d", d, c);
-    if (rw < (int)strlen(buf) * FW_CHAR_W) rw = (int)strlen(buf) * FW_CHAR_W;
+    if (rw < fw_textw(buf)) rw = fw_textw(buf);
     if (rw > w) return 1 << 20;     /* too wide at this size */
     if (x > x0 && x + rw > x0 + w) { x = x0; y += rowh + 10; rowh = 0; }
     if (draw) {
@@ -187,7 +187,7 @@ int main(int argc, char **argv)
     }
     n = a;
   }
-  if (fw_open("twentysix fact 5: the divisors of 26", 1000, 640)) {
+  if (fw_open("twentysix fact 5: the divisors of 26", FW_W, FW_H)) {
     fputs("fact05x: cannot open the X display\n", stderr);
     return 1;
   }

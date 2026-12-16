@@ -12,6 +12,7 @@
 #include <string.h>
 #include <sys/stat.h>
 
+#include "font.h"
 #include "letters.h"
 #include "png.h"
 
@@ -140,60 +141,7 @@ static rgb mix(rgb a, rgb b, double t)
 }
 
 /* ------------------------------------------------------------------ */
-/* text: the 5x5 letters themselves, plus 3x5 digits and punctuation   */
-
-static const char *const DIGITS[10][GRID] = {
-  { "###", "#.#", "#.#", "#.#", "###" }, { ".#.", "##.", ".#.", ".#.", "###" },
-  { "###", "..#", "###", "#..", "###" }, { "###", "..#", ".##", "..#", "###" },
-  { "#.#", "#.#", "###", "..#", "..#" }, { "###", "#..", "###", "..#", "###" },
-  { "###", "#..", "###", "#.#", "###" }, { "###", "..#", "..#", ".#.", ".#." },
-  { "###", "#.#", "###", "#.#", "###" }, { "###", "#.#", "###", "..#", "###" },
-};
-
-static const struct { char ch; const char *rows[GRID]; } PUNCT[] = {
-  { '.', { ".", ".", ".", ".", "#" } },
-  { ',', { "..", "..", "..", ".#", "#." } },
-  { ':', { ".", "#", ".", "#", "." } },
-  { '-', { "...", "...", "###", "...", "..." } },
-  { '=', { "...", "###", "...", "###", "..." } },
-  { '/', { "..#", "..#", ".#.", "#..", "#.." } },
-  { '(', { ".#", "#.", "#.", "#.", ".#" } },
-  { ')', { "#.", ".#", ".#", ".#", "#." } },
-  { '>', { "#..", ".#.", "..#", ".#.", "#.." } },
-};
-
-/* Fill rows[] with the glyph for ch and return its width (0 = space). */
-static int glyph(char ch, const char *rows[GRID], int *first)
-{
-  size_t i;
-  int r, c, lo = GRID, hi = -1;
-
-  *first = 0;
-  if (ch >= 'a' && ch <= 'z') {
-    for (r = 0; r < GRID; r++) {
-      rows[r] = LETTERS[ch - 'a'][r];
-      for (c = 0; c < GRID; c++)
-        if (rows[r][c] == '#') {
-          if (c < lo) lo = c;
-          if (c > hi) hi = c;
-        }
-    }
-    *first = lo;
-    return hi - lo + 1;
-  }
-  if (ch >= '0' && ch <= '9') {
-    for (r = 0; r < GRID; r++)
-      rows[r] = DIGITS[ch - '0'][r];
-    return 3;
-  }
-  for (i = 0; i < sizeof PUNCT / sizeof PUNCT[0]; i++)
-    if (PUNCT[i].ch == ch) {
-      for (r = 0; r < GRID; r++)
-        rows[r] = PUNCT[i].rows[r];
-      return (int)strlen(rows[0]);
-    }
-  return 0;
-}
+/* text: in the pixel font of font.h, the 5x5 letters themselves       */
 
 /* Draw s with pixel size `s`; returns the advance width in pixels. */
 static int text(int x, int y, const char *str, int s, rgb col)
@@ -202,30 +150,19 @@ static int text(int x, int y, const char *str, int s, rgb col)
   int x0 = x, w, first, r, c;
 
   for (; *str; str++) {
-    w = glyph(*str, rows, &first);
-    if (w == 0) {
-      x += 3 * s;
-      continue;
-    }
+    w = font_glyph((unsigned char)*str, rows, &first);
     for (r = 0; r < GRID; r++)
       for (c = 0; c < w; c++)
         if (rows[r][first + c] == '#')
           rect(x + c * s, y + r * s, s, s, col);
-    x += (w + 1) * s;
+    x += (w ? w + 1 : FONT_SPACE) * s;
   }
   return x - x0 - s;
 }
 
 static int text_width(const char *str, int s)
 {
-  const char *rows[GRID];
-  int w = 0, g, first;
-
-  for (; *str; str++) {
-    g = glyph(*str, rows, &first);
-    w += g ? (g + 1) * s : 3 * s;
-  }
-  return w - s;
+  return font_width(str, strlen(str)) * s - s;
 }
 
 /* Draw letter l as a cs-pixel grid with a gap between cells. If other >= 0,

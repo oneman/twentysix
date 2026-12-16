@@ -5,6 +5,7 @@
 #include <xcb/xcb.h>
 
 #include "factwin.h"
+#include "font.h"
 
 static struct {
   xcb_connection_t *c;
@@ -47,20 +48,58 @@ void fw_frame(int x, int y, int w, int h, int t, unsigned rgb)
   fw_fill(x + w - t, y + t, t, h - 2 * t, rgb);
 }
 
-void fw_text(int x, int y, const char *s, unsigned rgb)
+int fw_textw(const char *s)
 {
-  size_t n = strlen(s);
-  uint32_t v[2] = { rgb, 0 };
-  /* poly text draws only the glyphs, over whatever is behind them */
-  while (n) {
-    size_t k = n > 254 ? 254 : n;
-    unsigned char item[256];
-    item[0] = k; item[1] = 0;
-    memcpy(item + 2, s, k);
-    xcb_change_gc(X.c, X.gc, XCB_GC_FOREGROUND, v);
-    xcb_poly_text_8(X.c, X.pix, X.gc, x, y + FW_CHAR_H - 3, k + 2, item);
-    s += k; x += k * FW_CHAR_W; n -= k;
+  return FW_SCALE * font_width(s, strlen(s));
+}
+
+int fw_text(int x, int y, const char *s, unsigned rgb)
+{
+  xcb_rectangle_t r[256];
+  const char *rows[GRID];
+  int n = 0, x0 = x, first, w, row, c, e;
+
+  y += 2;
+  color(rgb);
+  for (; *s; s++) {
+    w = font_glyph((unsigned char)*s, rows, &first);
+    for (row = 0; row < GRID; row++)
+      for (c = 0; c < w; c = e) {      /* one rectangle per run of pixels */
+        if (rows[row][first + c] != '#') { e = c + 1; continue; }
+        for (e = c; e < w && rows[row][first + e] == '#'; e++) ;
+        if (n == 256) { xcb_poly_fill_rectangle(X.c, X.pix, X.gc, n, r); n = 0; }
+        r[n].x = x + c * FW_SCALE; r[n].y = y + row * FW_SCALE;
+        r[n].width = (e - c) * FW_SCALE; r[n].height = FW_SCALE;
+        n++;
+      }
+    x += (w ? w + 1 : FONT_SPACE) * FW_SCALE;
   }
+  if (n) xcb_poly_fill_rectangle(X.c, X.pix, X.gc, n, r);
+  return x - x0;
+}
+
+int fw_wrap(int x, int y, int w, const char *s, unsigned rgb)
+{
+  char line[512];
+  int y0 = y;
+
+  while (*s) {
+    size_t n = 0, fit = 0;
+    while (s[n] && n < sizeof line - 1) {   /* the most whole words that fit */
+      while (s[n] == ' ') n++;
+      while (s[n] && s[n] != ' ') n++;
+      if (FW_SCALE * font_width(s, n) > w && fit) break;
+      fit = n;
+    }
+    if (fit > sizeof line - 1) fit = sizeof line - 1;
+    memcpy(line, s, fit);
+    line[fit] = 0;
+    fw_text(x, y, line, rgb);
+    y += FW_LINE;
+    s += fit;
+    while (*s == ' ') s++;
+  }
+  return y - y0;
 }
 
 static void width(int t)
@@ -128,7 +167,6 @@ static void resize_pixmap(void)
 int fw_open(const char *title, int w, int h)
 {
   uint32_t v[2];
-  xcb_font_t font;
 
   X.c = xcb_connect(NULL, NULL);
   if (xcb_connection_has_error(X.c)) { xcb_disconnect(X.c); return -1; }
@@ -147,13 +185,10 @@ int fw_open(const char *title, int w, int h)
   xcb_change_property(X.c, XCB_PROP_MODE_REPLACE, X.win, atom("WM_PROTOCOLS"),
                       XCB_ATOM_ATOM, 32, 1, &X.wm_delete);
 
-  font = xcb_generate_id(X.c);
-  xcb_open_font(X.c, font, 5, "fixed");
   X.gc = xcb_generate_id(X.c);
   {
-    uint32_t gv[3] = { 0xffffff, 0, font };
-    xcb_create_gc(X.c, X.gc, X.win, XCB_GC_FOREGROUND | XCB_GC_BACKGROUND |
-                  XCB_GC_FONT, gv);
+    uint32_t gv[2] = { 0xffffff, 0 };
+    xcb_create_gc(X.c, X.gc, X.win, XCB_GC_FOREGROUND | XCB_GC_BACKGROUND, gv);
   }
   resize_pixmap();
   xcb_map_window(X.c, X.win);

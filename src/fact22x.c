@@ -72,12 +72,12 @@ static void axes(const struct plot *p, double astep, double vstep, const char *f
   for (v = ceil(p->v0 / vstep - 1e-9) * vstep; v <= p->v1 + 1e-9; v += vstep) {
     fw_line(p->x, PY(p, v), p->x + p->w, PY(p, v), 1, GRID);
     snprintf(buf, sizeof buf, fmt, fabs(v) < 1e-9 ? 0.0 : v);
-    fw_text(p->x - 6 - (int)strlen(buf) * FW_CHAR_W, PY(p, v) - FW_CHAR_H / 2, buf, DIM);
+    fw_text(p->x - 6 - fw_textw(buf), PY(p, v) - FW_CHAR_H / 2, buf, DIM);
   }
   for (a = ceil(p->a0 / astep) * astep; a <= p->a1 + 1e-9; a += astep) {
     fw_line(PX(p, a), p->y + p->h, PX(p, a), p->y + p->h + 4, 1, DIM);
     snprintf(buf, sizeof buf, "%g", a);
-    fw_text(PX(p, a) - (int)strlen(buf) * FW_CHAR_W / 2, p->y + p->h + 6, buf, DIM);
+    fw_text(PX(p, a) - fw_textw(buf) / 2, p->y + p->h + 6, buf, DIM);
   }
   fw_frame(p->x, p->y, p->w + 1, p->h + 1, 1, GRID);
 }
@@ -160,7 +160,7 @@ static void draw(int w, int h)
       x = PX(&q, M[i].a); yy = PY(&q, b);
       fw_disc(x, yy, hot ? 6 : 5, hot ? HOT : GREENFG);
       snprintf(buf, sizeof buf, "%s %.4f", M[i].name, b);
-      tx = i == 0 ? x - 10 - (int)strlen(buf) * FW_CHAR_W : i == 1 ? x - (int)strlen(buf) * FW_CHAR_W / 2 : x + 9;
+      tx = i == 0 ? x - 10 - fw_textw(buf) : i == 1 ? x - fw_textw(buf) / 2 : x + 9;
       ty = i == 1 ? yy - FW_CHAR_H - 8 : yy - FW_CHAR_H / 2;
       fw_text(tx, ty, buf, hot ? HOT : GREENFG);
     }
@@ -220,7 +220,7 @@ int main(int argc, char **argv)
       if (semf(a, z, NULL) > semf(a, bz[a], NULL)) bz[a] = z;
     ba[a] = semf(a, bz[a], NULL) / a;
   }
-  if (fw_open("twentysix fact 22: iron-56", 1000, 640)) {
+  if (fw_open("twentysix fact 22: iron-56", FW_W, FW_H)) {
     fputs("fact22x: cannot open the X display\n", stderr);
     return 1;
   }

@@ -62,7 +62,7 @@ static void sumplot(int x, int y, int w, int h)
     double v = Y0 + (Y1 - Y0) * i / 4;
     fw_line(px, SY(v), px + pw, SY(v), 1, GRID);
     snprintf(buf, sizeof buf, "%.2f", v);
-    fw_text(px - 8 - (int)strlen(buf) * FW_CHAR_W, SY(v) - FW_CHAR_H / 2, buf, DIM);
+    fw_text(px - 8 - fw_textw(buf), SY(v) - FW_CHAR_H / 2, buf, DIM);
   }
   for (i = 0; i <= 3; i++) {
     snprintf(buf, sizeof buf, "%d", i);
@@ -116,7 +116,7 @@ static void aplot(int x, int y, int w, int h)
     fw_fill(bx + 1, py + ph - bh, bw - 2 > 1 ? bw - 2 : 1, bh, c);
     if ((i % 4 == 2 && (abs(i - d) != 1 || i == 26)) || (i == d && abs(d - 26) != 1)) {
       snprintf(buf, sizeof buf, "%d", i);
-      fw_text(bx + bw / 2 - (int)strlen(buf) * FW_CHAR_W / 2, py + ph + 6, buf,
+      fw_text(bx + bw / 2 - fw_textw(buf) / 2, py + ph + 6, buf,
               i == 26 ? HOT : i == d ? BLUEFG : DIM);
     }
   }
@@ -128,7 +128,7 @@ static void aplot(int x, int y, int w, int h)
 /* D blocks of central charge +1 against the ghosts' -26 */
 static void charges(int x, int y, int w, int h)
 {
-  int top = d > 26 ? d : 26, px = x + 120, pw = w - 120 - 16, cw = pw / top, i, by, bh;
+  int top = d > 26 ? d : 26, lab = fw_textw("ghosts, c = -26") + 22, px = x + lab, pw = w - lab - 16, cw = pw / top, i, by, bh;
   char buf[120];
   panel(x, y, w, h, "central charge: each dimension +1, the ghosts -26");
   if (cw < 2 || h < 70) return;
@@ -144,7 +144,7 @@ static void charges(int x, int y, int w, int h)
     if (cw >= 3 * FW_CHAR_W) {
       if (i) snprintf(buf, sizeof buf, "x%d", i);
       else snprintf(buf, sizeof buf, "t");
-      fw_text(bx + (cw - (int)strlen(buf) * FW_CHAR_W) / 2, by + (bh - FW_CHAR_H) / 2, buf,
+      fw_text(bx + (cw - fw_textw(buf)) / 2, by + (bh - FW_CHAR_H) / 2, buf,
               i ? BLUEFG : GREENFG);
     }
   }
@@ -155,7 +155,7 @@ static void charges(int x, int y, int w, int h)
   by += bh + 8;
   if (d == 26) {
     snprintf(buf, sizeof buf, "26 + (-26) = 0: the anomaly cancels - 1 time + 25 space");
-    fw_fill(px - 3, by - 2, (int)strlen(buf) * FW_CHAR_W + 6, FW_CHAR_H + 4, HOT);
+    fw_fill(px - 3, by - 2, fw_textw(buf) + 6, FW_CHAR_H + 4, HOT);
     fw_text(px, by, buf, DARK);
   } else {
     snprintf(buf, sizeof buf, "%d + (-26) = %d: the anomaly does not cancel", d, d - 26);
@@ -210,7 +210,7 @@ int main(int argc, char **argv)
     }
     d = v;
   }
-  if (fw_open("twentysix fact 19: 26 dimensions of the bosonic string", 1000, 640)) {
+  if (fw_open("twentysix fact 19: 26 dimensions of the bosonic string", FW_W, FW_H)) {
     fputs("fact19x: cannot open the X display\n", stderr);
     return 1;
   }

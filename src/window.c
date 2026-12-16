@@ -14,6 +14,7 @@
 #include <xcb/xcb.h>
 
 #include "audio.h"
+#include "font.h"
 #include "letters.h"
 #include "pipeline.h"
 #include "table.h"
@@ -21,8 +22,9 @@
 
 #define MARGIN 12
 #define LABEL 72
-#define CHAR_W 6     /* the "fixed" core font */
-#define CHAR_H 13
+#define SCALE 2      /* text is the pixel font of font.h, each pixel 2 x 2 */
+#define CHAR_W 8     /* the advance of a digit or a space */
+#define CHAR_H 14
 
 enum { BG = 0x14161a, FG = 0xd8dee9, DIM = 0x6b7280, HOT = 0xffb347,
        WORD = 0x8fd18f, MORSE = 0x7fb4ff, PEN = 0xe5a0ff, PIX = 0xf0f0f0,
@@ -33,7 +35,6 @@ static struct {
   xcb_window_t win;
   xcb_pixmap_t pix;
   xcb_gcontext_t gc;
-  xcb_font_t font;
   xcb_atom_t wm_delete;
   int w, h, pw, ph;
 } X;
@@ -54,15 +55,34 @@ static void fill(int x, int y, int w, int h, unsigned rgb)
   xcb_poly_fill_rectangle(X.c, X.pix, X.gc, 1, &r);
 }
 
-static void text(int x, int y, const char *s, size_t n, unsigned rgb)
+/* the first n characters of s with their top at y; returns the advance */
+static int text(int x, int y, const char *s, size_t n, unsigned rgb)
 {
-  while (n) {
-    size_t k = n > 255 ? 255 : n;
-    color(rgb);
-    xcb_image_text_8(X.c, k, X.pix, X.gc, x, y + CHAR_H - 3, s);
-    s += k; x += k * CHAR_W; n -= k;
+  xcb_rectangle_t r[256];
+  const char *rows[GRID];
+  int k = 0, x0 = x, first, w, row, c, e;
+
+  y += 2;
+  color(rgb);
+  for (; n && *s; s++, n--) {
+    w = font_glyph((unsigned char)*s, rows, &first);
+    for (row = 0; row < GRID; row++)
+      for (c = 0; c < w; c = e) {      /* one rectangle per run of pixels */
+        if (rows[row][first + c] != '#') { e = c + 1; continue; }
+        for (e = c; e < w && rows[row][first + e] == '#'; e++) ;
+        if (k == 256) { xcb_poly_fill_rectangle(X.c, X.pix, X.gc, k, r); k = 0; }
+        r[k].x = x + c * SCALE; r[k].y = y + row * SCALE;
+        r[k].width = (e - c) * SCALE; r[k].height = SCALE;
+        k++;
+      }
+    x += (w ? w + 1 : FONT_SPACE) * SCALE;
   }
+  if (k) xcb_poly_fill_rectangle(X.c, X.pix, X.gc, k, r);
+  return x - x0;
 }
+
+/* the advance of the first n characters of s */
+static int textw(const char *s, size_t n) { return SCALE * font_width(s, n); }
 
 /* a row of items that wrap at the window edge */
 struct flow { int x, y, top, lineh, gap; };
@@ -104,7 +124,7 @@ static void text_row(int *y, const char *label, const char *s, unsigned rgb,
     while (*e && *e != ' ') e++;
     if (e > s) {
       int is_slash = e - s == 1 && *s == '/';
-      flow_place(&f, (e - s + 1) * CHAR_W, &x, &yy);
+      flow_place(&f, textw(s, e - s) + CHAR_W, &x, &yy);
       text(x, yy, s, e - s, !is_slash && k == hot ? HOT : is_slash ? DIM : rgb);
       if (!is_slash) k++;
     }
@@ -167,7 +187,7 @@ static void draw(const struct pipeline *p, int hot)
 
   flow_start(&f, &y, "text", CHAR_H, 2);
   for (i = 0; i < p->ninput; i++) {
-    flow_place(&f, CHAR_W, &x, &yy);
+    flow_place(&f, textw(p->input + i, 1), &x, &yy);
     text(x, yy, p->input + i, 1, FG);
   }
   flow_place(&f, CHAR_W, &x, &yy);
@@ -312,13 +332,10 @@ static int open_window(void)
   xcb_change_property(X.c, XCB_PROP_MODE_REPLACE, X.win, proto,
                       XCB_ATOM_ATOM, 32, 1, &X.wm_delete);
 
-  X.font = xcb_generate_id(X.c);
-  xcb_open_font(X.c, X.font, 5, "fixed");
   X.gc = xcb_generate_id(X.c);
   {
-    uint32_t gv[3] = { FG, BG, X.font };
-    xcb_create_gc(X.c, X.gc, X.win, XCB_GC_FOREGROUND | XCB_GC_BACKGROUND |
-                  XCB_GC_FONT, gv);
+    uint32_t gv[2] = { FG, BG };
+    xcb_create_gc(X.c, X.gc, X.win, XCB_GC_FOREGROUND | XCB_GC_BACKGROUND, gv);
   }
   resize_pixmap(scr);
   xcb_map_window(X.c, X.win);

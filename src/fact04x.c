@@ -50,7 +50,7 @@ static int iscube(long long v)
 
 static void label(int x, int y, int cw, const char *s, unsigned rgb)
 {
-  int tw = (int)strlen(s) * FW_CHAR_W;
+  int tw = fw_textw(s);
   if (cw >= tw + 2) fw_text(x + (cw - tw) / 2, y, s, rgb);
 }
 
@@ -100,7 +100,7 @@ static void chart(int x0, int y0, int w, int h)
   }
   for (dec = 1; pow(10, dec) < top; dec++) ;
   snprintf(buf, sizeof buf, "%d", ymax);
-  lab = cols == n && bw >= (int)strlen(buf) * FW_CHAR_W + 2;
+  lab = cols == n && bw >= fw_textw(buf) + 2;
   fw_text(x0, y0, "for each cube y^3, y along the middle: up, how far down the square below "
           "it is; down, how far up the square above it is (log scale)", DIM);
   y0 += FW_CHAR_H + 8;
@@ -214,7 +214,7 @@ int main(int argc, char **argv)
     }
     ymax = a;
   }
-  if (fw_open("twentysix fact 4: between a square and a cube", 1000, 640)) {
+  if (fw_open("twentysix fact 4: between a square and a cube", FW_W, FW_H)) {
     fputs("fact04x: cannot open the X display\n", stderr);
     return 1;
   }

@@ -149,12 +149,12 @@ static void draw(int w, int h)
   for (g = 0; g < ng; g++) {
     snprintf(buf, sizeof buf, "%d %s ", count[g], g + 1 < ng ? "+" : "=");
     fw_text(x, y, buf, FG);
-    x += (int)strlen(buf) * FW_CHAR_W;
+    x += fw_textw(buf);
   }
   snprintf(buf, sizeof buf, "%d", nways);
-  fw_fill(x - 2, y - 1, (int)strlen(buf) * FW_CHAR_W + 4, FW_CHAR_H + 2, HOT);
+  fw_fill(x - 2, y - 1, fw_textw(buf) + 4, FW_CHAR_H + 2, HOT);
   fw_text(x, y, buf, DARK);
-  x += ((int)strlen(buf) + 1) * FW_CHAR_W;
+  x += (fw_textw(buf) + 1 * FW_CHAR_W);
   fw_text(x, y, n == 5 ? "ways for 5 people" : "ways", FG);
   y += LINE;
   fw_text(MARGIN, y, "T(n) = T(n-1) + (n-1) T(n-2), the last person off the phone or "
@@ -164,9 +164,9 @@ static void draw(int w, int h)
   for (k = 0; k <= 8; k++) {
     int cur = k == n;
     snprintf(buf, sizeof buf, "T(%d) = %ld", k, tel(k));
-    if (cur) fw_fill(x - 2, y - 1, (int)strlen(buf) * FW_CHAR_W + 4, FW_CHAR_H + 2, HOT);
+    if (cur) fw_fill(x - 2, y - 1, fw_textw(buf) + 4, FW_CHAR_H + 2, HOT);
     fw_text(x, y, buf, cur ? DARK : k == 5 ? HOT : BLUEFG);
-    x += ((int)strlen(buf) + 3) * FW_CHAR_W;
+    x += (fw_textw(buf) + 3 * FW_CHAR_W);
   }
 }
 
@@ -196,7 +196,7 @@ int main(int argc, char **argv)
     n = a;
   }
   make();
-  if (fw_open("twentysix fact 13: 26 ways to connect 5 people by phone", 1000, 640)) {
+  if (fw_open("twentysix fact 13: 26 ways to connect 5 people by phone", FW_W, FW_H)) {
     fputs("fact13x: cannot open the X display\n", stderr);
     return 1;
   }

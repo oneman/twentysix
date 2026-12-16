@@ -61,7 +61,7 @@ static void compute(void)
 
 static void tag(int x, int y, const char *s, unsigned bg, unsigned fg)
 {
-  fw_fill(x - 4, y - 3, (int)strlen(s) * FW_CHAR_W + 8, FW_CHAR_H + 6, bg);
+  fw_fill(x - 4, y - 3, fw_textw(s) + 8, FW_CHAR_H + 6, bg);
   fw_text(x, y, s, fg);
 }
 
@@ -81,7 +81,7 @@ static void trace(int x, int y, int w, int h)
   }
   for (t = 0; t <= dur; t += dur > 600 ? 120 : 60) {
     snprintf(buf, sizeof buf, "%d s", t);
-    fw_text(x + (int)((double)t / dur * w) - (t ? (int)strlen(buf) * FW_CHAR_W / 2 : 0),
+    fw_text(x + (int)((double)t / dur * w) - (t ? fw_textw(buf) / 2 : 0),
             y + h + 4, buf, DIM);
   }
   /* the hidden sine, faint, then the noisy trace */
@@ -99,7 +99,7 @@ static void trace(int x, int y, int w, int h)
     lx = tx; ly = ty;
   }
   snprintf(buf, sizeof buf, "ticks every %d s", period);
-  fw_text(x + w - (int)strlen(buf) * FW_CHAR_W - 6, y + 12, buf, period == 26 ? HOT : BLUEFG);
+  fw_text(x + w - fw_textw(buf) - 6, y + 12, buf, period == 26 ? HOT : BLUEFG);
   fw_text(x + 6, y + h - FW_CHAR_H - 10, "blue: the hidden sine   white: sine + noise",
           DIM);
 }
@@ -119,7 +119,7 @@ static void spectrum(int x, int y, int w, int h)
     int fx = x + (int)(f / fmax * w);
     fw_line(fx, y + h, fx, y + h + 4, 1, DIM);
     snprintf(buf, sizeof buf, "%d", f);
-    fw_text(fx - (int)strlen(buf) * FW_CHAR_W / 2, y + h + 6, buf, DIM);
+    fw_text(fx - fw_textw(buf) / 2, y + h + 6, buf, DIM);
   }
   fw_text(x + w - 3 * FW_CHAR_W, y + h + 6 + FW_CHAR_H, "mHz", DIM);
   for (k = 0; k <= kmax; k++) {
@@ -208,7 +208,7 @@ int main(int argc, char **argv)
     period = v;
   }
   compute();
-  if (fw_open("twentysix fact 25: the 26-second pulse", 1000, 640)) {
+  if (fw_open("twentysix fact 25: the 26-second pulse", FW_W, FW_H)) {
     fputs("fact25x: cannot open the X display\n", stderr);
     return 1;
   }

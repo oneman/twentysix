@@ -154,21 +154,24 @@ static void draw(int w, int h)
     long v = n + i;
     int len;
     if (v < 1 || v > MAXN) continue;
-    len = snprintf(buf, sizeof buf, "%ld^2=%llu", v, (u64)v * (u64)v);
-    if (x + len * FW_CHAR_W > w - MARGIN) break;
-    if (v == n) fw_fill(x - 3, y - 2, len * FW_CHAR_W + 6, FW_CHAR_H + 3, v == 26 ? HOT : CELL);
+    snprintf(buf, sizeof buf, "%ld^2=%llu", v, (u64)v * (u64)v);
+    len = fw_textw(buf);
+    if (x + len > w - MARGIN) break;
+    if (v == n) fw_fill(x - 3, y - 2, len + 6, FW_CHAR_H + 3, v == 26 ? HOT : CELL);
     fw_text(x, y, buf, v == n && v == 26 ? DARK : pal((u64)v * (u64)v) ? GREENFG : v == n ? FG : DIM);
-    x += (len + 3) * FW_CHAR_W;
+    x += len + 3 * FW_CHAR_W;
   }
   y += FW_CHAR_H + 10;
   fw_text(MARGIN, y, "not palindromes, with palindrome squares, to 10^5:", DIM);
   y += FW_CHAR_H + 6;
   for (x = MARGIN, i = 0; i < nseq; i++) {
-    int len = snprintf(buf, sizeof buf, "%ld^2=%llu", seq[i], (u64)seq[i] * (u64)seq[i]);
-    if (x + len * FW_CHAR_W > w - MARGIN) break;
-    if (seq[i] == n) fw_fill(x - 3, y - 2, len * FW_CHAR_W + 6, FW_CHAR_H + 3, n == 26 ? HOT : GREEN);
+    int len;
+    snprintf(buf, sizeof buf, "%ld^2=%llu", seq[i], (u64)seq[i] * (u64)seq[i]);
+    len = fw_textw(buf);
+    if (x + len > w - MARGIN) break;
+    if (seq[i] == n) fw_fill(x - 3, y - 2, len + 6, FW_CHAR_H + 3, n == 26 ? HOT : GREEN);
     fw_text(x, y, buf, seq[i] == n ? (n == 26 ? DARK : FG) : seq[i] == 26 ? HOT : FG);
-    x += (len + 3) * FW_CHAR_W;
+    x += len + 3 * FW_CHAR_W;
   }
 }
 
@@ -207,7 +210,7 @@ int main(int argc, char **argv)
   }
   for (v = 1; v <= MAXN && nseq < MAXS; v++)
     if (like26(v)) seq[nseq++] = v;
-  if (fw_open("twentysix fact 9: 26^2 = 676", 1000, 640)) {
+  if (fw_open("twentysix fact 9: 26^2 = 676", FW_W, FW_H)) {
     fputs("fact09x: cannot open the X display\n", stderr);
     return 1;
   }

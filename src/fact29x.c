@@ -44,7 +44,7 @@ static char *label(u64 n, char *s)
 
 static void centre(int x, int y, int w, const char *s, unsigned rgb)
 {
-  int tw = (int)strlen(s) * FW_CHAR_W;
+  int tw = fw_textw(s);
   if (tw <= w) fw_text(x + (w - tw) / 2, y, s, rgb);
 }
 
@@ -62,7 +62,7 @@ static void draw(int w, int h)
 
   /* the sheet, its columns wide enough for the numbers */
   snprintf(buf, sizeof buf, "%llu", col + 20);
-  if (((int)strlen(buf) + 3) * FW_CHAR_W > cw) cw = ((int)strlen(buf) + 3) * FW_CHAR_W;
+  if ((fw_textw(buf) + 3 * FW_CHAR_W) > cw) cw = (fw_textw(buf) + 3 * FW_CHAR_W);
   ncol = (w - 2 * MARGIN - rowhead) / cw;
   if (ncol < 3) ncol = 3;
   first = col > (u64)ncol / 2 ? col - ncol / 2 : 1;
@@ -85,7 +85,7 @@ static void draw(int w, int h)
       fw_fill(x, ry, cw - 1, rowh - 1, c == col ? LIT : CELL);
       if (r == 1) {
         snprintf(buf, sizeof buf, "%llu", c);
-        fw_text(x + cw - 4 - (int)strlen(buf) * FW_CHAR_W, ry + (rowh - FW_CHAR_H) / 2, buf,
+        fw_text(x + cw - 4 - fw_textw(buf), ry + (rowh - FW_CHAR_H) / 2, buf,
                 c == col ? HOT : FG);
       }
     }
@@ -146,7 +146,7 @@ static void draw(int w, int h)
       shown++;
       snprintf(buf, sizeof buf, "%d letter%s: 26^%d = %llu labels, %llu to %llu", k,
                k > 1 ? "s" : "", k, n, from, from + n - 1);
-      if (cur) fw_fill(x - 2, y - 1, (int)strlen(buf) * FW_CHAR_W + 4, FW_CHAR_H + 2, LIT);
+      if (cur) fw_fill(x - 2, y - 1, fw_textw(buf) + 4, FW_CHAR_H + 2, LIT);
       fw_text(x, y, buf, cur ? FG : DIM);
       if (shown % 2) x = MARGIN + (w - 2 * MARGIN) / 2;
       else { x = MARGIN; y += LINE; }
@@ -194,7 +194,7 @@ int main(int argc, char **argv)
     }
     col = n;
   }
-  if (fw_open("twentysix fact 29: column labels in bijective base 26", 1000, 640)) {
+  if (fw_open("twentysix fact 29: column labels in bijective base 26", FW_W, FW_H)) {
     fputs("fact29x: cannot open the X display\n", stderr);
     return 1;
   }
