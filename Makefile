@@ -28,7 +28,7 @@ XCB_LIBS   := $(shell pkg-config --libs xcb)
 all: twentysix telephone primes proper facts reel
 	./twentysix .
 
-twentysix: src/twentysix.c src/png.c src/png.h src/letters.h
+twentysix: src/twentysix.c src/png.c src/png.h src/font.h src/letters.h
 	$(CC) $(CFLAGS) -o $@ src/twentysix.c src/png.c $(LDLIBS)
 
 # the C program's tables are generated from the doc/ lookup files
@@ -83,7 +83,7 @@ fact56x fact57x fact58x: src/pi.h src/pigrid.h
 
 # the movie: films every factNNx and writes twentysix.mp4 (needs ffmpeg);
 # tools/movie.sh runs it on Xvfb when there is no display
-reel: src/reel.c src/letters.h src/digits.h
+reel: src/reel.c src/font.h src/letters.h
 	$(CC) $(CFLAGS) $(XCB_CFLAGS) -o $@ src/reel.c $(XCB_LIBS)
 
 movie: facts reel
