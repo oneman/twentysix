@@ -87,10 +87,10 @@ static void draw(int w, int h)
   x = (w - len * t) / 2;
   for (i = 0; i < len; i++) {
     char c[2] = { s[i], 0 };
-    int on = mask >> i & 1, sc = (t - 6) / 7;
+    int on = mask >> i & 1, sc = (t - 6) / 10;
     fw_fill(x + i * t + 3, y, t - 6, t - 6, on ? HOT : CELL);
     if (sc < 1) sc = 1;
-    fx_big(x + i * t + 3 + (t - 6 - 3 * sc) / 2, y + (t - 6 - 5 * sc) / 2, sc, c, on ? DARK : DIM);
+    fx_big(x + i * t + 3 + (t - 6 - 7 * sc) / 2, y + (t - 6 - 9 * sc) / 2 - sc, sc, c, on ? DARK : DIM);
   }
   y += t + 2 * FW_CHAR_H;
   if (found >= 0 && !strcmp(mp[found], s))

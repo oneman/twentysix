@@ -116,7 +116,7 @@ static void draw(int w, int h)
 
   /* the staircases, all with the same block size */
   areaw = w - 3 * MARGIN - tablew;
-  areah = h - top - MARGIN - 5 * (FW_CHAR_H + 6) - 60;
+  areah = h - top - MARGIN - 6 * (FW_CHAR_H + 6) - 60;
   for (i = 0; i < nr; i++) {
     cols += ks[i];
     if (2 * as[i] + ks[i] - 1 > tall) tall = 2 * as[i] + ks[i] - 1;
@@ -134,7 +134,7 @@ static void draw(int w, int h)
     }
     y = top + 2 * FW_CHAR_H + 12 + tall * u + FW_CHAR_H + 20;
     flat(MARGIN, y, areaw, u, ks[0], as[0]);
-    y += 64;
+    y += 2 * FW_CHAR_H + 40;
     for (i = 0; i < nr && i < 3; i++, y += FW_CHAR_H + 6) {
       int len = snprintf(buf, sizeof buf, "%d = ", n), j;
       for (j = 0; j < ks[i] && (ks[i] <= 8 || j < 3); j++)

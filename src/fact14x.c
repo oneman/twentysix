@@ -146,9 +146,9 @@ static void draw(int w, int h)
   fw_text(MARGIN, top, "Pascal's triangle, row n = C(n,0) C(n,1) ... C(n,n):", DIM);
   y = top + LINE + 4;
   cw = (lw - 14 * FW_CHAR_W) / ROWS;
-  if (cw > 44) cw = 44;
+  if (cw > 4 * FW_CHAR_W) cw = 4 * FW_CHAR_W;
   ch = (h - y - bottom - LINE) / ROWS;
-  if (ch > 30) ch = 30;
+  if (ch > FW_CHAR_H + 10) ch = FW_CHAR_H + 10;
   if (ch > cw) ch = cw;
   for (r = 0; r < ROWS; r++) {
     int ry = y + r * ch, x0 = MARGIN + 4 * FW_CHAR_W + (ROWS - 1 - r) * cw / 2;
@@ -178,8 +178,7 @@ static void draw(int w, int h)
   y += ROWS * ch + 8;
   snprintf(buf, sizeof buf, "blue: row %d makes %ld = (n^3 + 5n + 6)/6, the pieces of the "
            "cube from %d cut%s", n, cake(n), n, n > 1 ? "s" : "");
-  fw_text(MARGIN, y, buf, BLUEFG);
-  y += LINE;
+  y += fw_wrap(MARGIN, y, lw, buf, BLUEFG);
   snprintf(buf, sizeof buf, "green: row %d makes %ld, the pieces of cut %d", n - 1, lazy(n - 1), n);
   fw_text(MARGIN, y, buf, GREENFG);
 
@@ -190,7 +189,10 @@ static void draw(int w, int h)
              n, n - 1, n > 2 ? "s" : "", n > 2 ? "" : "es", n - 1, n > 2 ? "s" : "");
   else
     snprintf(buf, sizeof buf, "cut 1 seen face on: no cut before it crosses it");
-  fw_text(x, top, buf, DIM);
+  {
+    int extra = fw_wrap(x, top, w - x - MARGIN, buf, DIM) - FW_LINE;   /* if it took two lines */
+    top += extra;
+  }
   R = (h - top - LINE - bottom - LINE - 16) / 2;
   if (R > (w - x - MARGIN) / 2) R = (w - x - MARGIN) / 2;
   if (R < 10) R = 10;

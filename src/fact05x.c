@@ -67,6 +67,7 @@ static int rects(int x0, int y0, int w, int s, int draw)
 
 static void draw(int w, int h)
 {
+  enum { BAR = FW_CHAR_H + 8 };
   int div[64], nd = 0, d, s, y, x, unit, i, sum = 0, cols, rows, cell, phi = 0, room, top, spare, gap;
   char buf[200];
 
@@ -74,20 +75,20 @@ static void draw(int w, int h)
     if (n % d == 0) { div[nd++] = d; sum += d; }
   fw_fill(0, 0, w, h, BG);
   if (n == 26)
-    fw_text(MARGIN, MARGIN, "fact 5: 26 = 2 x 13 has the divisors 1, 2, 13 and 26: "
+    top = MARGIN + fw_wrap(MARGIN, MARGIN, w - 2 * MARGIN, "fact 5: 26 = 2 x 13 has the divisors 1, 2, 13 and 26: "
             "sigma(26) = 42 < 52, so 26 is deficient; its aliquot sum is 16; phi(26) = 12", FG);
   else {
     for (i = 1; i <= n; i++) phi += gcd(i, n) == 1;
     snprintf(buf, sizeof buf, "%d: sigma(%d) = %d, aliquot sum %d, so %d is %s; phi(%d) = %d",
              n, n, sum + n, sum, n, sum < n ? "deficient" : sum == n ? "perfect" : "abundant",
              n, phi);
-    fw_text(MARGIN, MARGIN, buf, FG);
+    top = MARGIN + fw_wrap(MARGIN, MARGIN, w - 2 * MARGIN, buf, FG);
   }
-  fw_text(MARGIN, MARGIN + FW_CHAR_H + 4, "left/right: the number before or after   "
+  fw_text(MARGIN, top, "left/right: the number before or after   "
           "escape or q: quit", DIM);
 
   /* 1: the rectangles */
-  top = MARGIN + 3 * (FW_CHAR_H + 4);
+  top += 2 * FW_LINE;
   room = (h - top - MARGIN) * 9 / 20;
   snprintf(buf, sizeof buf, "%d dots make a rectangle for each pair of divisors:", n);
   fw_text(MARGIN, top, buf, DIM);
@@ -117,24 +118,24 @@ static void draw(int w, int h)
   unit = (w - MARGIN - x) / (sum > n ? sum : n);
   if (unit < 1) unit = 1;
   snprintf(buf, sizeof buf, "%d", n);
-  fw_text(MARGIN, y + 6, "the number", FG);
-  fw_fill(x, y, n * unit, 24, n == 26 ? HOT : BLUE);
-  ctext(x, y + 6, n * unit, buf, n == 26 ? DARK : FG);
-  y += 32;
-  fw_text(MARGIN, y + 6, "its divisors", FG);
+  fw_text(MARGIN, y + 4, "the number", FG);
+  fw_fill(x, y, n * unit, BAR, n == 26 ? HOT : BLUE);
+  ctext(x, y + 4, n * unit, buf, n == 26 ? DARK : FG);
+  y += BAR + 8;
+  fw_text(MARGIN, y + 4, "its divisors", FG);
   for (i = 0, d = x; i < nd; i++) {
-    fw_fill(d, y, div[i] * unit, 24, i % 2 ? 0x3d8a52 : GREEN);
+    fw_fill(d, y, div[i] * unit, BAR, i % 2 ? 0x3d8a52 : GREEN);
     snprintf(buf, sizeof buf, "%d", div[i]);
-    ctext(d, y + 6, div[i] * unit, buf, FG);
+    ctext(d, y + 4, div[i] * unit, buf, FG);
     d += div[i] * unit;
   }
   if (sum < n) {
-    fw_frame(d, y, (n - sum) * unit, 24, 1, DIM);
+    fw_frame(d, y, (n - sum) * unit, BAR, 1, DIM);
     snprintf(buf, sizeof buf, "%d short", n - sum);
-    ctext(d, y + 6, (n - sum) * unit, buf, DIM);
+    ctext(d, y + 4, (n - sum) * unit, buf, DIM);
   }
-  fw_fill(x + n * unit - 1, y - 36, 2, 64, FG);   /* where n ends */
-  y += 32;
+  fw_fill(x + n * unit - 1, y - BAR - 12, 2, 2 * BAR + 16, FG);   /* where n ends */
+  y += BAR + 8;
   {
     int len = 0;
     for (i = 0; i < nd && nd <= 12; i++)

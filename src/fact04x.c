@@ -103,8 +103,8 @@ static void chart(int x0, int y0, int w, int h)
   lab = cols == n && bw >= fw_textw(buf) + 2;
   fw_text(x0, y0, "for each cube y^3, y along the middle: up, how far down the square below "
           "it is; down, how far up the square above it is (log scale)", DIM);
-  y0 += FW_CHAR_H + 8;
-  hh = (h - FW_CHAR_H - 8 - FW_CHAR_H - 6) / 2;
+  y0 += FW_CHAR_H + 8 + FW_CHAR_H / 2;            /* room for the top decade's label */
+  hh = (h - FW_CHAR_H - 8 - FW_CHAR_H - 6 - FW_CHAR_H) / 2;
   axis = y0 + hh;
 
   /* the decades */
@@ -172,12 +172,15 @@ static void draw(int w, int h)
 
   grid(MARGIN, top, cell);
   y = top + rows * cell + 4;
-  fw_fill(MARGIN, y + 2, 10, 10, SQ);
-  fw_text(MARGIN + 14, y, "square", SQFG);
-  fw_fill(MARGIN + 70, y + 2, 10, 10, CU);
-  fw_text(MARGIN + 84, y, "cube", CUFG);
-  fw_text(MARGIN + 130, y, "bar under n: left half if n - 1 is a square, right half if "
-          "n + 1 is a cube", DIM);
+  {
+    int x = MARGIN;
+    fw_fill(x, y + 6, 12, 12, SQ);
+    x += 18 + fw_text(x + 18, y, "square", SQFG) + FW_CHAR_W;
+    fw_fill(x, y + 6, 12, 12, CU);
+    x += 18 + fw_text(x + 18, y, "cube", CUFG) + FW_CHAR_W;
+    fw_text(x, y, "bar under n: left half if n - 1 is a square, right half if "
+            "n + 1 is a cube", DIM);
+  }
 
   y += FW_CHAR_H + 16;
   chart(MARGIN, y, w - 2 * MARGIN - 6 * FW_CHAR_W, h - y - bottom - 8);

@@ -211,7 +211,7 @@ static void draw(int w, int h)
   fw_text(MARGIN, y, buf, DIM);
   y += LINE;
   mul_add(&k, 1, 1);
-  snprintf(buf, sizeof buf, "this is ordering number %s of %s in alphabetical order",
+  snprintf(buf, sizeof buf, "this is ordering number %s of %s, alphabetically",
            commas(&k, num), commas(&f, buf + 150));
   fw_text(MARGIN, y, buf, BLUEFG);
   y += LINE;

@@ -8,11 +8,10 @@ features of the lower case alphabet in natural orientation is 5x5 (25px).
 Moving in three dimensions is forward or backward and/or left or right and/or
 up or down by taking a single step gives 26 directions.
 
-The 5x5 letters live in src/letters.h. src/font.h adds 3x5 digits and the
-32 dodads in the same style, and every program here writes its text in
-that pixel font: the windows draw it at 2x, each pixel a 2x2 square.
-Capitals come out as the lowercase letters. Build and regenerate
-everything with:
+The 5x5 letters live in src/letters.h. Text is written in Ryan's 8x12
+pixel font, the one nsachat uses (src/gui_font.h is nsachat's
+c/gui_font.h, unchanged, and src/font.h reads it); the windows draw it
+at 2x, each pixel a 2x2 square. Build and regenerate everything with:
 
     make            (needs a C compiler and zlib)
 
@@ -231,7 +230,7 @@ the k to write out, fact46x the step, fact48x the Nth such number,
 fact49x the first prime from N made of 0 1 4 6 8 9, fact54x 10 x N
 primes, fact55x the power, fact58x 1 or 2 only); fact40x takes none.
 
-The windows open at 1280 x 720. In them, left and right step through N
+The windows open at 1920 x 1080. In them, left and right step through N
 where there is one, the help line under the title names any other keys,
 and escape or q quits.
 doc/facts-candidates.txt keeps the facts that have no program yet.
@@ -247,7 +246,7 @@ thin bar along the bottom for how far along it is.
 
     make movie                build the facts and reel and make
                               twentysix.mp4 in 4K (3840 x 2160)
-    sh tools/movie.sh -s 1    the same at 1280 x 720, much faster
+    sh tools/movie.sh -s 1    the same at 1920 x 1080, much faster
     ./reel 26 47 49           only those facts (needs an X display)
 
 tools/movie.sh starts a hidden X server (Xvfb) when there is no

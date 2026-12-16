@@ -78,6 +78,7 @@ static void draw(int w, int h)
 {
   int d[16], k = digits(n, base, d), i, j, u, x, y, top, tall = 1, bw, bh, gap = 28, rep, pal;
   int full;
+  enum { TW = 4 * FW_CHAR_W };      /* a digit's tile */
   char buf[200], s[32];
 
   for (i = 0; i < k; i++) s[i] = DIG[d[k - 1 - i]];
@@ -88,39 +89,39 @@ static void draw(int w, int h)
 
   fw_fill(0, 0, w, h, BG);
   if (n == 26)
-    fw_text(MARGIN, MARGIN, "fact 10: 26 in other bases: 11010 in binary, 222 in base 3 "
+    top = MARGIN + fw_wrap(MARGIN, MARGIN, w - 2 * MARGIN, "fact 10: 26 in other bases: 11010 in binary, 222 in base 3 "
             "(= 3^3 - 1), 101 in base 5, 22 in base 12, 11 in base 25, 1A in hexadecimal", FG);
   else {
     snprintf(buf, sizeof buf, "%d in other bases", n);
-    fw_text(MARGIN, MARGIN, buf, FG);
+    top = MARGIN + fw_wrap(MARGIN, MARGIN, w - 2 * MARGIN, buf, FG);
   }
-  fw_text(MARGIN, MARGIN + FW_CHAR_H + 4, "left/right: the base before or after   "
+  fw_text(MARGIN, top, "left/right: the base before or after   "
           "up/down: the number before or after   escape or q: quit", DIM);
 
   /* the numeral, digit by digit with its place value */
-  top = MARGIN + 3 * (FW_CHAR_H + 4);
+  top += 2 * FW_LINE;
   snprintf(buf, sizeof buf, "%d in base %d is", n, base);
   fw_text(MARGIN, top + 8, buf, FG);
   x = MARGIN + (fw_textw(buf) + 2 * FW_CHAR_W);
   for (i = 0; i < k; i++) {
     int e = k - 1 - i;
     char pv[24];
-    fw_fill(x, top, 40, 28, n == 26 ? HOT : BLUE);
+    fw_fill(x, top, TW, FW_CHAR_H + 12, n == 26 ? HOT : BLUE);
     snprintf(pv, sizeof pv, "%c", s[i]);
-    ctext(x, top + 8, 40, pv, n == 26 ? DARK : FG);
+    ctext(x, top + 6, TW, pv, n == 26 ? DARK : FG);
     if (e == 0) snprintf(pv, sizeof pv, "1s");
     else if (e == 1) snprintf(pv, sizeof pv, "%ds", base);
     else snprintf(pv, sizeof pv, "%d^%d", base, e);
-    ctext(x, top + 32, 40, pv, DIM);
-    x += 46;
+    ctext(x, top + FW_CHAR_H + 16, TW, pv, DIM);
+    x += TW + 8;
   }
   snprintf(buf, sizeof buf, "%s%s%s", pal && k > 1 ? "a palindrome" : "",
            rep && k > 1 ? (pal ? ", a repdigit" : "a repdigit") : "",
            full ? ", all digits b - 1: the largest with that many" : k == 1 ? "one digit" : "");
-  fw_text(x + 10, top + 8, buf, GREENFG);
+  fw_text(x + 10, top + 6, buf, GREENFG);
 
   /* the blocks */
-  top += 28 + FW_CHAR_H + 20;
+  top += 2 * FW_CHAR_H + 40;
   for (i = 1; i < k; i++) { shape(i, &bw, &bh); if (bh > tall) tall = bh; }
   if (d[0] > tall) tall = d[0];
   if (full && tall < d[0] + 1) tall = d[0] + 1;
@@ -173,7 +174,7 @@ static void draw(int w, int h)
     for (i = 0; i < kk; i++) t[i] = DIG[dd[kk - 1 - i]];
     t[kk] = 0;
     len = snprintf(buf, sizeof buf, "base %2d: %s", j, t);
-    if (kk == 1) snprintf(buf + len, sizeof buf - len, "  (one digit)");
+    if (kk == 1) snprintf(buf + len, sizeof buf - len, " (one digit)");
     if (j == base) fw_fill(cx - 3, cy - 2, cw - 8, FW_CHAR_H + 3, n == 26 ? HOT : CELL);
     fw_text(cx, cy, buf, j == base && n == 26 ? DARK : kk == 1 ? DIM : r ? BLUEFG : p ? GREENFG : FG);
   }

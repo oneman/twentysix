@@ -130,7 +130,7 @@ static void draw(int w, int h)
   t = (w - 2 * MARGIN) / (len + 1);
   if (t > 90) t = 90;
   if (t < 8) t = 8;
-  sc = (t - 6) / 7;
+  sc = (t - 6) / 10;
   if (sc < 1) sc = 1;
   y += 3 * FW_CHAR_H + (len / 2) * 10;
   x = (w - len * t) / 2;
@@ -146,7 +146,7 @@ static void draw(int w, int h)
     char c[2] = { prod[i], 0 };
     int m = prod[i] == prod[len - 1 - i];
     fw_fill(x + i * t + 2, y, t - 4, t - 4, m ? (ok ? HOT : GREEN) : 0x5a2a2a);
-    if (t >= 20) fx_big(x + i * t + 2 + (t - 4 - 3 * sc) / 2, y + (t - 4 - 5 * sc) / 2, sc, c, m && ok ? DARK : FG);
+    if (t >= 20) fx_big(x + i * t + 2 + (t - 4 - 7 * sc) / 2, y + (t - 4 - 9 * sc) / 2 - sc, sc, c, m && ok ? DARK : FG);
   }
   y += t + 2 * FW_CHAR_H;
   snprintf(buf, sizeof buf, "%s%s", isprime(n) ? "a prime: its divisors multiply to itself" :

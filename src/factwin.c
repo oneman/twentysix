@@ -56,23 +56,20 @@ int fw_textw(const char *s)
 int fw_text(int x, int y, const char *s, unsigned rgb)
 {
   xcb_rectangle_t r[256];
-  const char *rows[GRID];
-  int n = 0, x0 = x, first, w, row, c, e;
+  int n = 0, x0 = x, row, c, e;
 
-  y += 2;
   color(rgb);
-  for (; *s; s++) {
-    w = font_glyph((unsigned char)*s, rows, &first);
-    for (row = 0; row < GRID; row++)
-      for (c = 0; c < w; c = e) {      /* one rectangle per run of pixels */
-        if (rows[row][first + c] != '#') { e = c + 1; continue; }
-        for (e = c; e < w && rows[row][first + e] == '#'; e++) ;
+  for (; *s; s++, x += FW_CHAR_W) {
+    const unsigned char *g = font_glyph((unsigned char)*s);
+    for (row = 0; row < FONT_H; row++)
+      for (c = 0; c < FONT_W; c = e) {      /* one rectangle per run of pixels */
+        if (!(g[row] & 0x80 >> c)) { e = c + 1; continue; }
+        for (e = c; e < FONT_W && g[row] & 0x80 >> e; e++) ;
         if (n == 256) { xcb_poly_fill_rectangle(X.c, X.pix, X.gc, n, r); n = 0; }
         r[n].x = x + c * FW_SCALE; r[n].y = y + row * FW_SCALE;
         r[n].width = (e - c) * FW_SCALE; r[n].height = FW_SCALE;
         n++;
       }
-    x += (w ? w + 1 : FONT_SPACE) * FW_SCALE;
   }
   if (n) xcb_poly_fill_rectangle(X.c, X.pix, X.gc, n, r);
   return x - x0;
