@@ -72,7 +72,7 @@ static long tel(int m)
 /* one diagram in a box of side c */
 static void diagram(int x, int y, int c, int k, int num)
 {
-  int px[MAXN], py[MAXN], i, r = c * 32 / 100, dot = c / 14 + 1;
+  int px[MAXN], py[MAXN], i, r = c * 28 / 100, dot = c / 14 + 1;
   double pi = acos(-1);
   char buf[16];
 
@@ -89,11 +89,11 @@ static void diagram(int x, int y, int c, int k, int num)
   for (i = 0; i < n; i++) {
     int on = way[k][i] != i;
     fw_disc(px[i], py[i], dot, on ? BLUEFG : DIM);
-    if (c >= 70) {
+    if (c >= 100) {
       double a = pi / 2 - 2 * pi * i / n;
       buf[0] = 'A' + i; buf[1] = 0;
-      fw_text(px[i] + (int)lround((dot + 7) * cos(a)) - FW_CHAR_W / 2,
-              py[i] - (int)lround((dot + 7) * sin(a)) - FW_CHAR_H / 2, buf, on ? FG : DIM);
+      fw_text(px[i] + (int)lround((dot + FW_CHAR_W) * cos(a)) - FW_CHAR_W / 2,
+              py[i] - (int)lround((dot + FW_CHAR_W) * sin(a)) - FW_CHAR_H / 2, buf, on ? FG : DIM);
     }
   }
   if (c >= 40) {
@@ -111,7 +111,7 @@ static void draw(int w, int h)
 
   for (k = 0; k < nways; k++) count[calls[k]]++;
   /* the biggest boxes that fit */
-  for (c = 130; c > 12; c--) {
+  for (c = 160; c > 12; c--) {
     per = (w - 2 * MARGIN) / c;
     if (per < 1) continue;
     for (rows = 0, g = 0; g < ng; g++) rows += (count[g] + per - 1) / per;

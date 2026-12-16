@@ -103,8 +103,8 @@ static void chart(int x0, int y0, int w, int h)
   lab = cols == n && bw >= fw_textw(buf) + 2;
   fw_text(x0, y0, "for each cube y^3, y along the middle: up, how far down the square below "
           "it is; down, how far up the square above it is (log scale)", DIM);
-  y0 += FW_CHAR_H + 8;
-  hh = (h - FW_CHAR_H - 8 - FW_CHAR_H - 6) / 2;
+  y0 += FW_CHAR_H + 8 + FW_CHAR_H / 2;            /* room for the top decade's label */
+  hh = (h - FW_CHAR_H - 8 - FW_CHAR_H - 6 - FW_CHAR_H) / 2;
   axis = y0 + hh;
 
   /* the decades */

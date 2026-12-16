@@ -22,6 +22,7 @@
 
 #define MARGIN 16
 #define LINE (FW_CHAR_H + 6)
+#define BH (FW_CHAR_H + 6)   /* a box in the row of rho's coordinates */
 #define MAXN 40
 
 enum { BG = 0x14161a, FG = 0xd8dee9, DIM = 0x6b7280, HOT = 0xffb347, DARK = 0x14161a,
@@ -43,7 +44,7 @@ static void centre(int x, int y, int w, const char *s, unsigned rgb)
 static void draw(int w, int h)
 {
   long s = pyramid(n), r = isqrt(s), side = r * r == s ? r : r + 1, i;
-  int top = MARGIN + 3 * LINE, bottom = 5 * LINE + 10, room = h - top - bottom;
+  int top = MARGIN + 3 * LINE, bottom = 6 * LINE + 10, room = h - top - bottom;
   int lw = (w - 3 * MARGIN) * 9 / 20, d, k, x, y, cell, sx, sy, dims = n + 2, bw;
   char buf[200];
 
@@ -110,22 +111,22 @@ static void draw(int w, int h)
   fw_text(MARGIN, y, buf, DIM);
   y += LINE;
   bw = (w - 2 * MARGIN - 4 * FW_CHAR_W) / dims;
-  if (bw > 34) bw = 34;
-  fw_text(MARGIN, y + (bw - FW_CHAR_H) / 2 + 1, "rho", FG);
+  if (bw > 3 * FW_CHAR_W + 4) bw = 3 * FW_CHAR_W + 4;
+  fw_text(MARGIN, y + 3, "rho", FG);
   x = MARGIN + 4 * FW_CHAR_W;
   for (k = 0; k < dims; k++) {
     int last = k == dims - 1, bx = x + k * bw + (last ? 6 : 0);
     unsigned c = last ? (r * r == s ? HOT : CELL) : CELL;
-    fw_fill(bx + 1, y, bw - 2, bw - 2 < 24 ? bw - 2 : 24, c);
+    fw_fill(bx + 1, y, bw - 2, BH, c);
     snprintf(buf, sizeof buf, "%ld", last ? r : (long)k);
-    centre(bx + 1, y + ((bw - 2 < 24 ? bw - 2 : 24) - FW_CHAR_H) / 2 + 1, bw - 2, buf,
+    centre(bx + 1, y + 3, bw - 2, buf,
            last && r * r == s ? DARK : FG);
     if (bw - 2 >= 12) {
       snprintf(buf, sizeof buf, "%d", k + 1);
-      centre(bx + 1, y + 26, bw - 2, buf, last && dims == 26 ? HOT : DIM);
+      centre(bx + 1, y + BH + 2, bw - 2, buf, last && dims == 26 ? HOT : DIM);
     }
   }
-  y += 26 + LINE;
+  y += BH + 2 + LINE;
   snprintf(buf, sizeof buf, "rho.rho = 0^2 + 1^2 + ... + %d^2 - %ld^2 = %ld - %ld = %ld%s", n, r, s,
            r * r, s - r * r, r * r == s ? ": rho has norm 0" : "");
   fw_text(MARGIN, y, buf, r * r == s ? HOT : FG);
