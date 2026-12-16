@@ -174,7 +174,7 @@ static void draw(int w, int h)
       block(i - 1, cx, top + ah / 2, scale);
       snprintf(buf, sizeof buf, "4th coordinate %+d", i - 1);
       if (i == 1) snprintf(buf, sizeof buf, "4th coordinate 0");
-      fw_text(cx - (int)strlen(buf) * FW_CHAR_W / 2, top + ah / 2 + (int)(2.7 * scale), buf,
+      fw_text(cx - fw_textw(buf) / 2, top + ah / 2 + (int)(2.7 * scale), buf,
               i == 1 ? FG : DIM);
     }
   }
@@ -201,25 +201,26 @@ static void draw(int w, int h)
   for (k = 1, i = x; k <= n; k++) {
     snprintf(buf, sizeof buf, "%s%ld", k == 1 ? "" : " + ", by[k]);
     fw_text(i, y, buf, FG);
-    i += (int)strlen(buf) * FW_CHAR_W;
+    i += fw_textw(buf);
   }
-  fw_text(i, y, " =", FG);
-  i += 4 * FW_CHAR_W;
+  i += fw_text(i, y, " = ", FG);
   snprintf(buf, sizeof buf, "%ld", total);
-  fw_fill(i - 3, y - 2, (int)strlen(buf) * FW_CHAR_W + 6, FW_CHAR_H + 4, total == 26 ? HOT : GREY);
+  fw_fill(i - 3, y - 2, fw_textw(buf) + 6, FW_CHAR_H + 4, total == 26 ? HOT : GREY);
   fw_text(i, y, buf, total == 26 ? DARK : FG);
-  i += (int)strlen(buf) * FW_CHAR_W + 6;
+  i += fw_textw(buf) + 6;
   snprintf(buf, sizeof buf, " = 3^%d - 1", n);
   fw_text(i, y, buf, FG);
 
   y += 3 * FW_CHAR_H;
-  fw_text(x, y, "dimension     1    2    3    4", DIM);
+  fw_text(x, y, "dimension", DIM);
   fw_text(x, y + FW_CHAR_H + 6, "neighbours", DIM);
   for (k = 1; k <= MAXN; k++) {
-    int cx = x + (10 + 5 * k) * FW_CHAR_W;
+    int cx = x + fw_textw("neighbours") + (5 * k - 3) * FW_CHAR_W;
+    snprintf(buf, sizeof buf, "%d", k);
+    fw_text(cx, y, buf, DIM);
     snprintf(buf, sizeof buf, "%ld", ipow(3, k) - 1);
     if (k == 3) fw_fill(cx - 2, y + FW_CHAR_H + 4, 2 * FW_CHAR_W + 4, FW_CHAR_H + 3, HOT);
-    else if (k == n) fw_frame(cx - 3, y + FW_CHAR_H + 3, (int)strlen(buf) * FW_CHAR_W + 6,
+    else if (k == n) fw_frame(cx - 3, y + FW_CHAR_H + 3, fw_textw(buf) + 6,
                               FW_CHAR_H + 5, 1, FG);
     fw_text(cx, y + FW_CHAR_H + 6, buf, k == 3 ? DARK : FG);
   }
@@ -268,7 +269,7 @@ int main(int argc, char **argv)
     }
     n = (int)a;
   }
-  if (fw_open("twentysix fact 15: the 26 neighbours of a cube", 1000, 640)) {
+  if (fw_open("twentysix fact 15: the 26 neighbours of a cube", FW_W, FW_H)) {
     fputs("fact15x: cannot open the X display\n", stderr);
     return 1;
   }

@@ -80,7 +80,7 @@ static void sky(int cx, int cy, int r)
     if (big && t > 0 && t < 25772) {
       snprintf(buf, sizeof buf, "+%d", t);
       pt(cx, cy, r - 36, t, &x, &y);
-      fw_text(x - (int)strlen(buf) * FW_CHAR_W / 2, y - FW_CHAR_H / 2, buf, DIM);
+      fw_text(x - fw_textw(buf) / 2, y - FW_CHAR_H / 2, buf, DIM);
     }
   }
   /* the ecliptic pole */
@@ -103,8 +103,8 @@ static void sky(int cx, int cy, int r)
   /* the pole stars at the source's dates */
   outer = r + 16;
   for (i = 0; i < (int)(sizeof STAR / sizeof STAR[0]); i++) {
-    int len = (int)(strlen(STAR[i].when) > strlen(STAR[i].name) ? strlen(STAR[i].when)
-                    : strlen(STAR[i].name)) * FW_CHAR_W, tx, ty;
+    int len = fw_textw(STAR[i].when) > fw_textw(STAR[i].name) ? fw_textw(STAR[i].when)
+                    : fw_textw(STAR[i].name), tx, ty;
     double tm = (STAR[i].t0 + STAR[i].t1) / 2.0, c;
     if (STAR[i].t1 > STAR[i].t0) {
       int lx, ly, k;
@@ -233,7 +233,7 @@ int main(int argc, char **argv)
     }
     cur = v;
   }
-  if (fw_open("twentysix fact 24: precession of the Earth's axis", 1000, 640)) {
+  if (fw_open("twentysix fact 24: precession of the Earth's axis", FW_W, FW_H)) {
     fputs("fact24x: cannot open the X display\n", stderr);
     return 1;
   }

@@ -223,7 +223,7 @@ static void draw(int w, int h)
     if (!cnt[k]) continue;
     snprintf(buf, sizeof buf, "%s%d", i == x ? "" : " + ", cnt[k]);
     fw_text(i, y, buf, FG);
-    i += (int)strlen(buf) * FW_CHAR_W;
+    i += fw_textw(buf);
   }
   fw_text(i, y, " =", FG);
   i += 4 * FW_CHAR_W;
@@ -277,7 +277,7 @@ int main(int argc, char **argv)
   }
   build(&sol[0], 1, 1, 1 + r2);
   build(&sol[1], 1, 1 + r2, 1 + 2 * r2);
-  if (fw_open("twentysix fact 17: two Archimedean solids with 26 faces", 1000, 640)) {
+  if (fw_open("twentysix fact 17: two Archimedean solids with 26 faces", FW_W, FW_H)) {
     fputs("fact17x: cannot open the X display\n", stderr);
     return 1;
   }

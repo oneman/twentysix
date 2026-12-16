@@ -42,7 +42,7 @@ static void runs(void)
 
 static void ctext(int x, int y, int w, const char *s, unsigned rgb)
 {
-  int tw = (int)strlen(s) * FW_CHAR_W;
+  int tw = fw_textw(s);
   if (w >= tw + 2) fw_text(x + (w - tw) / 2, y, s, rgb);
 }
 
@@ -70,7 +70,7 @@ static void stair(int x, int base, int u, int k, int a)
   }
   fw_frame(x - 1, base - (a + b) * u - 1, k * u + 2, (a + b) * u + 2, 1, FG);
   snprintf(buf, sizeof buf, "%d x %d", k, a + b);
-  if (k * u >= (int)strlen(buf) * FW_CHAR_W + 2)
+  if (k * u >= fw_textw(buf) + 2)
     ctext(x, base - (a + b) * u - FW_CHAR_H - 4, k * u, buf, FG);
 }
 
@@ -170,7 +170,7 @@ static void draw(int w, int h)
       snprintf(buf, sizeof buf, "k = %2d: (%d - %d) / %d = %d %d/%d, no",
                k, n, k * (k - 1) / 2, k, r / k, r % k / g, k / g);
     }
-    if (ok) fw_fill(x - 3, y - 2, (int)strlen(buf) * FW_CHAR_W + 6, FW_CHAR_H + 3, n == 26 ? HOT : BLUE);
+    if (ok) fw_fill(x - 3, y - 2, fw_textw(buf) + 6, FW_CHAR_H + 3, n == 26 ? HOT : BLUE);
     fw_text(x, y, buf, ok ? (n == 26 ? DARK : FG) : DIM);
   }
   snprintf(buf, sizeof buf, "k = %2d: %d > %d, too long", k, k * (k + 1) / 2, n);
@@ -207,7 +207,7 @@ int main(int argc, char **argv)
     n = a;
   }
   runs();
-  if (fw_open("twentysix fact 6: 26 = 5 + 6 + 7 + 8", 1000, 640)) {
+  if (fw_open("twentysix fact 6: 26 = 5 + 6 + 7 + 8", FW_W, FW_H)) {
     fputs("fact06x: cannot open the X display\n", stderr);
     return 1;
   }

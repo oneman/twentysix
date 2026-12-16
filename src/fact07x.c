@@ -45,7 +45,7 @@ static void find(void)
 
 static void ctext(int x, int y, int w, const char *s, unsigned rgb)
 {
-  int tw = (int)strlen(s) * FW_CHAR_W;
+  int tw = fw_textw(s);
   if (w >= tw + 2) fw_text(x + (w - tw) / 2, y, s, rgb);
 }
 
@@ -226,7 +226,7 @@ int main(int argc, char **argv)
     n = a;
   }
   find();
-  if (fw_open("twentysix fact 7: 26 as sums of squares", 1000, 640)) {
+  if (fw_open("twentysix fact 7: 26 as sums of squares", FW_W, FW_H)) {
     fputs("fact07x: cannot open the X display\n", stderr);
     return 1;
   }

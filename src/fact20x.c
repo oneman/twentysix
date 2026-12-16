@@ -94,7 +94,7 @@ static void project(const double *r, double *px, double *py)
 
 static void center(int x, int w, int y, const char *s, unsigned rgb)
 {
-  fw_text(x + (w - (int)strlen(s) * FW_CHAR_W) / 2, y, s, rgb);
+  fw_text(x + (w - fw_textw(s)) / 2, y, s, rgb);
 }
 
 /* the 3x3 octonionic Hermitian matrix, cell size c, at x0 y0 */
@@ -282,7 +282,7 @@ int main(int argc, char **argv)
   }
   roots();
   coxeter();
-  if (fw_open("twentysix fact 20: F4, 52 = 2 x 26", 1000, 640)) {
+  if (fw_open("twentysix fact 20: F4, 52 = 2 x 26", FW_W, FW_H)) {
     fputs("fact20x: cannot open the X display\n", stderr);
     return 1;
   }

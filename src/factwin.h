@@ -7,8 +7,16 @@
 #ifndef FACTWIN_H
 #define FACTWIN_H
 
-#define FW_CHAR_W 6     /* the "fixed" core font */
-#define FW_CHAR_H 13
+/* Text is the pixel font of font.h at FW_SCALE: each font pixel a 2 x 2
+ * square. It is proportional; FW_CHAR_W is the advance of a digit or a
+ * space, so columns of numbers still line up, and FW_CHAR_H the height of
+ * a line of text (the glyphs are 10 pixels tall, 2 below the top). */
+#define FW_SCALE 2
+#define FW_CHAR_W 8
+#define FW_CHAR_H 14
+
+#define FW_W 1280   /* the size the windows open at */
+#define FW_H 720
 
 /* X keycodes (evdev) */
 enum { FW_ESCAPE = 9, FW_MINUS = 20, FW_EQUAL = 21, FW_Q = 24, FW_SPACE = 65, FW_TAB = 23, FW_RETURN = 36,
@@ -25,7 +33,13 @@ void fw_run(void (*draw)(int w, int h), int (*key)(int keycode));
 void fw_title(const char *title);
 void fw_fill(int x, int y, int w, int h, unsigned rgb);
 void fw_frame(int x, int y, int w, int h, int t, unsigned rgb);
-void fw_text(int x, int y, const char *s, unsigned rgb);   /* y is the top */
+/* text with its top at y; returns how far it advanced */
+int fw_text(int x, int y, const char *s, unsigned rgb);
+int fw_textw(const char *s);     /* the advance of s, without drawing it */
+/* s broken at spaces into lines at most w wide, FW_LINE apart; returns
+ * the height used */
+#define FW_LINE (FW_CHAR_H + 3)
+int fw_wrap(int x, int y, int w, const char *s, unsigned rgb);
 
 /* lines t pixels wide, circles and filled shapes */
 void fw_line(int x0, int y0, int x1, int y1, int t, unsigned rgb);

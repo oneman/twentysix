@@ -114,7 +114,7 @@ static void shuffle(void)
 
 static void centre(int x, int y, int w, const char *s, unsigned rgb)
 {
-  int tw = (int)strlen(s) * FW_CHAR_W;
+  int tw = fw_textw(s);
   if (tw <= w + 2) fw_text(x + (w - tw) / 2, y, s, rgb);
 }
 
@@ -201,8 +201,9 @@ static void draw(int w, int h)
   }
   fw_text(MARGIN, y, buf, FG);
   if (n == 26) {
-    fw_fill(MARGIN + 30 * FW_CHAR_W - 2, y - 1, 2 * FW_CHAR_W + 4, FW_CHAR_H + 2, HOT);
-    fw_text(MARGIN + 30 * FW_CHAR_W, y, "26", DARK);
+    x = MARGIN + fw_textw("one letter from each column:  ");
+    fw_fill(x - 2, y - 1, 2 * FW_CHAR_W + 4, FW_CHAR_H + 2, HOT);
+    fw_text(x, y, "26", DARK);
   }
   y += LINE;
   snprintf(buf, sizeof buf, "the grey numbers under the columns (free letters passed over) are "
@@ -248,7 +249,7 @@ int main(int argc, char **argv)
   }
   srand(26);
   start();
-  if (fw_open("twentysix fact 11: the 26! orderings of the alphabet", 1000, 640)) {
+  if (fw_open("twentysix fact 11: the 26! orderings of the alphabet", FW_W, FW_H)) {
     fputs("fact11x: cannot open the X display\n", stderr);
     return 1;
   }

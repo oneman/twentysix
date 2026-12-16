@@ -76,7 +76,7 @@ static void draw(int w, int h)
   fw_line(px, py, px + pw, py, 1, DIM);
   fw_line(px, py, px, py - ph, 1, DIM);
   snprintf(buf, sizeof buf, "%d", m);
-  fw_text(px - 1 - (int)strlen(buf) * FW_CHAR_W - 4, py - ph - FW_CHAR_H / 2, buf, DIM);
+  fw_text(px - 1 - fw_textw(buf) - 4, py - ph - FW_CHAR_H / 2, buf, DIM);
   fw_text(px - FW_CHAR_W - 4, py - FW_CHAR_H / 2, "0", DIM);
   ox = px; oy = py;
   for (seen = 0, k = 1; k <= lp; k++) {
@@ -91,7 +91,7 @@ static void draw(int w, int h)
   }
   fw_disc(ox, oy, 3, HOT);
   snprintf(buf, sizeof buf, "%d", lp);
-  fw_text(ox - (int)strlen(buf) * FW_CHAR_W, py + 4, buf, HOT);
+  fw_text(ox - fw_textw(buf), py + 4, buf, HOT);
   fw_text(px, py + 4, "1", DIM);
 }
 

@@ -116,13 +116,13 @@ static void draw(int w, int h)
   y = top + h * 40 / 100 + 2 * FW_CHAR_H;
   snprintf(buf, sizeof buf, "divisors of %d:", n);
   fw_text(MARGIN, y, buf, DIM);
-  x = MARGIN + (int)strlen(buf) * FW_CHAR_W + 8;
+  x = MARGIN + fw_textw(buf) + 8;
   for (d = 1; d <= n; d++)
     if (n % d == 0) {
       snprintf(buf, sizeof buf, "%d", d);
-      if (x + (int)strlen(buf) * FW_CHAR_W > w - MARGIN) break;
+      if (x + fw_textw(buf) > w - MARGIN) break;
       fw_text(x, y, buf, FG);
-      x += ((int)strlen(buf) + 2) * FW_CHAR_W;
+      x += (fw_textw(buf) + 2 * FW_CHAR_W);
     }
 
   /* the product big, mirrored digits joined */
@@ -130,7 +130,7 @@ static void draw(int w, int h)
   t = (w - 2 * MARGIN) / (len + 1);
   if (t > 90) t = 90;
   if (t < 8) t = 8;
-  sc = (t - 6) / 9;
+  sc = (t - 6) / 7;
   if (sc < 1) sc = 1;
   y += 3 * FW_CHAR_H + (len / 2) * 10;
   x = (w - len * t) / 2;
@@ -146,7 +146,7 @@ static void draw(int w, int h)
     char c[2] = { prod[i], 0 };
     int m = prod[i] == prod[len - 1 - i];
     fw_fill(x + i * t + 2, y, t - 4, t - 4, m ? (ok ? HOT : GREEN) : 0x5a2a2a);
-    if (t >= 20) fx_big(x + i * t + 2 + (t - 4 - 5 * sc) / 2, y + (t - 4 - 7 * sc) / 2, sc, c, m && ok ? DARK : FG);
+    if (t >= 20) fx_big(x + i * t + 2 + (t - 4 - 3 * sc) / 2, y + (t - 4 - 5 * sc) / 2, sc, c, m && ok ? DARK : FG);
   }
   y += t + 2 * FW_CHAR_H;
   snprintf(buf, sizeof buf, "%s%s", isprime(n) ? "a prime: its divisors multiply to itself" :

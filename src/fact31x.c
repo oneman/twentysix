@@ -39,11 +39,11 @@ static void draw(int w, int h)
   fw_text(MARGIN, MARGIN + FW_CHAR_H + 4, "left/right: another of the 80 arrangements   "
           "escape or q: quit", DIM);
 
-  R = (h - top - MARGIN) / 2 - 10;
+  R = (h - top - MARGIN) * 9 / 20 - 4;   /* leaves room for the circles, R / 9 */
   if (R > (w * 55 / 100) / 2 - 20) R = (w * 55 / 100) / 2 - 20;
   if (R < 40) R = 40;
   cx = MARGIN + R + 20;
-  cy = top + R + 10;
+  cy = top + R + R / 9 + 4;
   for (i = 0; i < 6; i++) {
     double a = (90 + 60 * i) * PI / 180, b = (120 + 60 * i) * PI / 180;
     px[i] = cx + (int)lround(R * cos(a));  py[i] = cy - (int)lround(R * sin(a));
@@ -57,7 +57,7 @@ static void draw(int w, int h)
     fw_disc(px[i], py[i], r, BG);
     fw_circle(px[i], py[i], r, 2, FG);
     snprintf(buf, sizeof buf, "%d", s[i]);
-    fw_text(px[i] - (int)strlen(buf) * FW_CHAR_W / 2, py[i] - FW_CHAR_H / 2, buf, FG);
+    fw_text(px[i] - fw_textw(buf) / 2, py[i] - FW_CHAR_H / 2, buf, FG);
   }
 
   /* the lines and the reason */
@@ -113,7 +113,7 @@ int main(int argc, char **argv)
       return 2;
     }
   }
-  if (fw_open("twentysix fact 31: the magic hexagram", 1000, 640)) {
+  if (fw_open("twentysix fact 31: the magic hexagram", FW_W, FW_H)) {
     fputs("fact31x: cannot open the X display\n", stderr);
     return 1;
   }

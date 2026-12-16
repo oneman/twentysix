@@ -36,7 +36,7 @@ static unsigned layer(int k) { return k % 2 ? BLUE : GREEN; }
 
 static void centre(int x, int y, int w, const char *s, unsigned rgb)
 {
-  int tw = (int)strlen(s) * FW_CHAR_W;
+  int tw = fw_textw(s);
   if (tw <= w) fw_text(x + (w - tw) / 2, y, s, rgb);
 }
 
@@ -67,7 +67,7 @@ static void draw(int w, int h)
       fw_disc(x0 + (int)i * d + d / 2, rowy + d / 2, d > 4 ? d / 2 - 1 : d / 2, layer(k));
     if (d >= FW_CHAR_H - 2 || k == n || k % 5 == 0) {
       snprintf(buf, sizeof buf, "%d", k * k);
-      fw_text(MARGIN + 7 * FW_CHAR_W - (int)strlen(buf) * FW_CHAR_W, rowy + (d - FW_CHAR_H) / 2 + 1,
+      fw_text(MARGIN + 7 * FW_CHAR_W - fw_textw(buf), rowy + (d - FW_CHAR_H) / 2 + 1,
               buf, k % 2 ? BLUEFG : GREENFG);
     }
   }
@@ -156,7 +156,7 @@ int main(int argc, char **argv)
     }
     n = a;
   }
-  if (fw_open("twentysix fact 12: 24 layers of cannonballs make a 70 x 70 square", 1000, 640)) {
+  if (fw_open("twentysix fact 12: 24 layers of cannonballs make a 70 x 70 square", FW_W, FW_H)) {
     fputs("fact12x: cannot open the X display\n", stderr);
     return 1;
   }

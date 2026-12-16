@@ -39,7 +39,7 @@ static long lazy(long k) { return (k * k + k + 2) / 2; }
 
 static void centre(int x, int y, int w, const char *s, unsigned rgb)
 {
-  int tw = (int)strlen(s) * FW_CHAR_W;
+  int tw = fw_textw(s);
   fw_text(x + (w - tw) / 2, y, s, rgb);
 }
 
@@ -160,7 +160,7 @@ static void draw(int w, int h)
       if (r == n - 1 && k <= 2) { bg = GREEN; fg = FG; }
       fw_fill(x0 + k * cw + 1, ry + 1, cw - 2, ch - 2, bg);
       snprintf(buf, sizeof buf, "%ld", pas[r][k]);
-      if ((int)strlen(buf) * FW_CHAR_W <= cw - 2) centre(x0 + k * cw, ry + (ch - FW_CHAR_H) / 2, cw, buf, fg);
+      if (fw_textw(buf) <= cw - 2) centre(x0 + k * cw, ry + (ch - FW_CHAR_H) / 2, cw, buf, fg);
     }
     x = x0 + (r + 1) * cw + 8;
     if (x + 24 * FW_CHAR_W > MARGIN + lw) continue;
@@ -208,13 +208,12 @@ static void draw(int w, int h)
            cake(n - 1), lazy(n - 1), cake(n));
   fw_text(MARGIN, y, buf, FG);
   y += LINE;
-  fw_text(MARGIN, y, "the cake numbers:", DIM);
-  x = MARGIN + 18 * FW_CHAR_W;
+  x = MARGIN + fw_text(MARGIN, y, "the cake numbers: ", DIM);
   for (k = 0; k <= MAXN; k++) {
     snprintf(buf, sizeof buf, "%ld", cake(k));
-    if (k == n) fw_fill(x - 2, y - 1, (int)strlen(buf) * FW_CHAR_W + 4, FW_CHAR_H + 2, HOT);
+    if (k == n) fw_fill(x - 2, y - 1, fw_textw(buf) + 4, FW_CHAR_H + 2, HOT);
     fw_text(x, y, buf, k == n ? DARK : k == 5 ? HOT : BLUEFG);
-    x += ((int)strlen(buf) + 2) * FW_CHAR_W;
+    x += (fw_textw(buf) + 2 * FW_CHAR_W);
   }
 }
 
@@ -248,7 +247,7 @@ int main(int argc, char **argv)
   for (r = 0; r < ROWS; r++)
     for (k = 0; k <= r; k++) pas[r][k] = k == 0 || k == r ? 1 : pas[r - 1][k - 1] + pas[r - 1][k];
   place(n - 1);
-  if (fw_open("twentysix fact 14: 5 cuts make 26 pieces of a cube", 1000, 640)) {
+  if (fw_open("twentysix fact 14: 5 cuts make 26 pieces of a cube", FW_W, FW_H)) {
     fputs("fact14x: cannot open the X display\n", stderr);
     return 1;
   }

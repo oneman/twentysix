@@ -143,7 +143,7 @@ static void draw(int w, int h)
 
   /* a time line of the windows around this one */
   {
-    int lw = w - MARGIN - x, y0 = y + FW_CHAR_H + 6, yr, base;
+    int lw = w - MARGIN - x - 2 * FW_CHAR_W, y0 = y + FW_CHAR_H + 6, yr, base;
     date(launch, &base, &i, &k);
     base -= 4;
     fw_line(x, y0, x + lw, y0, 1, DIM);
@@ -151,7 +151,7 @@ static void draw(int w, int h)
       int tx = x + lw * yr / 16;
       fw_line(tx, y0 - 3, tx, y0 + 3, 1, DIM);
       snprintf(buf, sizeof buf, "%d", base + yr);
-      fw_text(tx - 12, y0 + 8, buf, DIM);
+      fw_text(tx - fw_textw(buf) / 2, y0 + 8, buf, DIM);
     }
     for (k = n - 4; k <= n + 4; k++) {
       double l = OPP + k * s - lead() / 360 * s, yrs;

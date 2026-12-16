@@ -77,11 +77,13 @@ static void draw(int w, int h)
   fw_text(MARGIN, y, "three equal prime digits in a prime base:", DIM);
   y += FW_CHAR_H + 6;
   for (i = 0, x = MARGIN; i < nk && i < MAXK; i++) {
-    int len = snprintf(buf, sizeof buf, "%ld=%c%c%c(%d)", v[i], dig(dd[i]), dig(dd[i]), dig(dd[i]), bb[i]);
-    if (x + len * FW_CHAR_W > w - MARGIN) { x = MARGIN; y += FW_CHAR_H + 6; }
-    if (i == cur) fw_fill(x - 3, y - 2, len * FW_CHAR_W + 6, FW_CHAR_H + 4, HOT);
+    int len;
+    snprintf(buf, sizeof buf, "%ld=%c%c%c(%d)", v[i], dig(dd[i]), dig(dd[i]), dig(dd[i]), bb[i]);
+    len = fw_textw(buf);
+    if (x + len > w - MARGIN) { x = MARGIN; y += FW_CHAR_H + 6; }
+    if (i == cur) fw_fill(x - 3, y - 2, len + 6, FW_CHAR_H + 4, HOT);
     fw_text(x, y, buf, i == cur ? DARK : i < 2 ? FG : DIM);
-    x += (len + 2) * FW_CHAR_W;
+    x += len + 2 * FW_CHAR_W;
   }
 }
 

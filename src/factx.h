@@ -7,7 +7,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "digits.h"
+#include "font.h"
 
 #define MARGIN 16
 #define PI 3.14159265358979323846
@@ -30,7 +30,7 @@ static inline int fx_head(int w, int h, const char *title, const char *help)
 /* text centred in a box w wide starting at x, if it fits */
 static inline void fx_ctext(int x, int y, int w, const char *s, unsigned rgb)
 {
-  int tw = (int)strlen(s) * FW_CHAR_W;
+  int tw = fw_textw(s);
   if (w >= tw + 2) fw_text(x + (w - tw) / 2, y, s, rgb);
 }
 
@@ -49,26 +49,28 @@ static inline int fx_key(int k, int *step)
 /* open the window or say why not */
 static inline int fx_open(const char *prog, const char *title)
 {
-  if (fw_open(title, 1000, 640)) {
+  if (fw_open(title, FW_W, FW_H)) {
     fprintf(stderr, "%s: cannot open the X display\n", prog);
     return 1;
   }
   return 0;
 }
 
-/* big digits from digits.h, each cell a scale x scale square; other
- * characters leave a gap. Returns the width drawn. */
-static inline int fx_bigw(const char *s, int scale) { return (int)strlen(s) * 6 * scale - scale; }
+/* big text in the pixel font of font.h, each pixel a scale x scale
+ * square (with a gap between squares once they are big). Returns the
+ * width drawn. */
+static inline int fx_bigw(const char *s, int scale) { return font_width(s, strlen(s)) * scale - scale; }
 
 static inline int fx_big(int x, int y, int scale, const char *s, unsigned rgb)
 {
-  int x0 = x, r, c;
-  for (; *s; s++, x += 6 * scale) {
-    if (*s < '0' || *s > '9') continue;
-    for (r = 0; r < 7; r++)
-      for (c = 0; c < 5; c++)
-        if (DIGITS[*s - '0'][r] >> (4 - c) & 1)
-          fw_fill(x + c * scale, y + r * scale, scale - (scale > 3), scale - (scale > 3), rgb);
+  const char *rows[GRID];
+  int x0 = x, w, first, r, c, sq = scale - (scale > 3);
+  for (; *s; s++) {
+    w = font_glyph((unsigned char)*s, rows, &first);
+    for (r = 0; r < GRID; r++)
+      for (c = 0; c < w; c++)
+        if (rows[r][first + c] == '#') fw_fill(x + c * scale, y + r * scale, sq, sq, rgb);
+    x += (w ? w + 1 : FONT_SPACE) * scale;
   }
   return x - x0;
 }
