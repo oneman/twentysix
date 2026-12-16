@@ -6,6 +6,8 @@ programs. Nothing here has a program yet. Facts 4 to 31, 43, 44 and 47 to
 55 of doc/facts.txt came from this list and are not repeated here. Nothing
 from pop culture. Each one says how it was checked: "computed" means a
 small program confirmed it, "source" gives where the number comes from.
+Facts Ryan banned are in doc/facts-banned.txt: none of them goes here
+or back into doc/facts.txt.
 
 
 From Prime Curios! (https://t5k.org/curios/page.php/26.html)

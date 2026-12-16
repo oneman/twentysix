@@ -10,6 +10,8 @@ Each fact has a number. Fact N has two programs:
 all. Every text program also takes -c to check its fact and exit 0 if it
 holds. The window programs need only libxcb (and libm); they share
 src/factwin.c. Many of them take a number N too, as README.txt lists.
+Facts taken out with factreview are in doc/facts-banned.txt and do not
+come back.
 
 
 1. 26 is in the middle of the first prime gap of size 5 between primes 9

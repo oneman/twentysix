@@ -25,7 +25,7 @@ FACTSX = fact01x fact02x fact03x $(NEWFACTSX)
 XCB_CFLAGS := $(shell pkg-config --cflags xcb)
 XCB_LIBS   := $(shell pkg-config --libs xcb)
 
-all: twentysix telephone primes proper facts reel
+all: twentysix telephone primes proper facts reel factreview
 	./twentysix .
 
 twentysix: src/twentysix.c src/png.c src/png.h src/font.h src/gui_font.h src/letters.h
@@ -86,6 +86,10 @@ fact56x fact57x fact58x: src/pi.h src/pigrid.h
 reel: src/reel.c src/font.h src/gui_font.h src/letters.h
 	$(CC) $(CFLAGS) $(XCB_CFLAGS) -o $@ src/reel.c $(XCB_LIBS)
 
+# go through the facts one by one, keep or ban each, number the rest again
+factreview: src/factreview.c
+	$(CC) $(CFLAGS) -o $@ src/factreview.c
+
 movie: facts reel
 	sh tools/movie.sh
 
@@ -93,11 +97,12 @@ check: telephone proper check-facts
 	./telephone -c
 	./proper -c
 
-# check every fact; needs no X, PipeWire or zlib
-check-facts: $(FACTS)
+# check every fact, and that no banned fact is back; needs no X, PipeWire or zlib
+check-facts: $(FACTS) factreview
 	for f in $(FACTS); do ./$$f -c || { echo "$$f: fact does not hold"; exit 1; }; done
+	./factreview -k
 
 clean:
-	rm -f twentysix telephone primes proper reel $(FACTS) $(FACTSX) src/table.h
+	rm -f twentysix telephone primes proper reel factreview $(FACTS) $(FACTSX) src/table.h
 
 .PHONY: all facts movie check check-facts clean
