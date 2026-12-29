@@ -123,6 +123,35 @@ since 2013). On 4 cores and 16 GB of memory:
 2^32 digits of pi used 13.6 GB. With less memory, long products are cut
 in pieces, which takes longer.
 
+Finding 26
+----------
+
+find26 reads base 10 digits from stdin and looks for three things that
+end with the digit just read: 26, any other multiple of 26 of up to 5
+digits, and the index itself, such as 104 when its 4 is the 104th digit.
+The index is the number of digits read so far:
+
+    make find26
+    ./digits -n 1000 | ./find26       every find, then a summary
+    ./digits -n 1000 | ./find26 -m    without the multiples 52 to 99996
+    ./digits -n 1000 | ./find26 -q    only the summary
+    ./find26 -c                       check it against a slow search
+
+Each 26 after the first also tells how many digits were read since the
+last one, how many are in the gap between them and the digital sum of
+the gap:
+
+    index 8: 26 (no. 1)
+    index 23: 26 (no. 2) | 15 since the last 26, gap 13, digital sum 72
+
+Lengths, sums and indexes that are multiples of 26 are marked, and so is
+each longest gap yet. The summary sets every count next to what random
+digits would give. Multiples may overlap, and zeros in front do not count.
+
+Anything but a digit is an error (exit status 1), so 3.14 stops at the
+point. Only one newline at the very end is let through, as digits writes
+one.
+
 Proper words
 ------------
 
