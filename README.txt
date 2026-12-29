@@ -98,6 +98,27 @@ seconds, 20 seconds and roughly half an hour.
 A long run saves its place every minute, so after ctrl-c the same command
 goes on from where it was.
 
+Digits
+------
+
+digits writes the first digits of pi, phi (the golden ratio) or the
+square root of 26, without the decimal point:
+
+    make digits
+    ./digits                  31415926535897932384626433832795
+    ./digits -n 1000          how many digits, 32 unless given, up to 2^32
+    ./digits -f phi           pi (the default), phi or sqrt26
+    ./digits -h               show the options
+
+The digits before the point count, so -n 5 gives 31415, and the last
+digit is cut off, not rounded. It needs no libraries, only a C compiler
+with OpenMP, and is quick on processors with fused multiply-add (most
+since 2013). On 4 cores and 16 GB of memory:
+
+    digits           pi            phi, sqrt26
+    10,000,000       3 seconds     under a second
+    100,000,000      40 seconds    about a second
+
 Proper words
 ------------
 

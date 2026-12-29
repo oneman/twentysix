@@ -25,7 +25,7 @@ FACTSX = fact01x fact02x fact03x $(NEWFACTSX)
 XCB_CFLAGS := $(shell pkg-config --cflags xcb)
 XCB_LIBS   := $(shell pkg-config --libs xcb)
 
-all: twentysix telephone primes last3 proper facts reel factreview
+all: twentysix telephone primes last3 digits proper facts reel factreview
 	./twentysix .
 
 twentysix: src/twentysix.c src/png.c src/png.h src/font.h src/gui_font.h src/letters.h
@@ -47,6 +47,13 @@ LAST3_CFLAGS = -O3 -march=native -fopenmp -ffp-contract=fast \
 
 last3: src/last3.c
 	$(CC) $(CFLAGS) $(LAST3_CFLAGS) -o $@ src/last3.c -lm
+
+# exact arithmetic in floating point: products must not be fused on their own
+DIGITS_CFLAGS = -O3 -march=native -fopenmp -ffp-contract=off \
+                -fno-math-errno -fno-trapping-math
+
+digits: src/digits.c
+	$(CC) $(CFLAGS) $(DIGITS_CFLAGS) -o $@ src/digits.c -lm
 
 proper: src/proper.c src/isword.c src/isword.h
 	$(CC) $(CFLAGS) -o $@ src/proper.c src/isword.c
@@ -110,6 +117,6 @@ check-facts: $(FACTS) factreview
 	./factreview -k
 
 clean:
-	rm -f twentysix telephone primes last3 proper reel factreview $(FACTS) $(FACTSX) src/table.h
+	rm -f twentysix telephone primes last3 digits proper reel factreview $(FACTS) $(FACTSX) src/table.h
 
 .PHONY: all facts movie check check-facts clean
