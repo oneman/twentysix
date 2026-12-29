@@ -35,10 +35,12 @@
 #include <string.h>
 #include <sys/mman.h>
 #include <unistd.h>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
 #ifdef _OPENMP
 #include <omp.h>
 #else
-static int omp_in_parallel(void) { return 0; }
 static int omp_get_thread_num(void) { return 0; }
 static int omp_get_num_threads(void) { return 1; }
 #endif
@@ -741,11 +743,26 @@ struct num {
   u64 *d;
   long n, e;
   u64 *mem;                     /* what to free */
+  long size;                    /* limbs in mem, if it is counted in held */
 };
 
-#define SMALL 40                /* up to here products are done by hand */
+#define SMALL 100               /* up to here products are done by hand */
 
-static long maxlen;             /* the longest transform there is memory for */
+static double memory;           /* bytes to stay within */
+static long held;               /* limbs in all the long numbers there are */
+static long shortest;           /* products are not cut below this */
+
+/* The longest transform there is memory for now: a product takes four arrays
+ * of doubles that long, and one of limbs to add up the pieces. */
+static long longest(void)
+{
+  double room;
+  long now;
+#pragma omp atomic read
+  now = held;
+  room = (memory - 8 * (double)now) / 40;
+  return room > (double)shortest ? (long)room : shortest;
+}
 
 static struct num num_new(long n, long e)
 {
@@ -753,11 +770,20 @@ static struct num num_new(long n, long e)
   r.d = r.mem = get((n > 0 ? n : 1) * sizeof *r.d);
   r.n = n;
   r.e = e;
+  r.size = n < 1 << 16 ? 0 : n;         /* little ones do not matter */
+  if (r.size) {
+#pragma omp atomic
+    held += r.size;
+  }
   return r;
 }
 
 static void num_free(struct num *a)
 {
+  if (a->mem && a->size) {
+#pragma omp atomic
+    held -= a->size;
+  }
   free(a->mem);
   a->mem = a->d = NULL;
   a->n = 0;
@@ -808,12 +834,12 @@ static void small_multiply(u64 *r, const u64 *a, long na, const u64 *b,
 {
   u128 acc = 0;
   long i, j;
-  /* each column is at most SMALL products under 2^120 */
+  /* each column is at most SMALL products under 2^119.6 */
   for (i = 0; i < na + nb; i++) {
     long from = i < nb ? 0 : i - nb + 1, to = i < na ? i + 1 : na;
     u64 lo = 0, c0, c1, c2;
     for (j = from; j < to; j++) acc += (u128)a[j] * b[i - j];
-    /* acc < 2^126 and B 2^64 is about 2^123.8: divide in two steps */
+    /* acc < 2^127 and B 2^64 is about 2^123.8: divide in two steps */
     c2 = (u64)(acc >> 64) / B;
     acc -= ((u128)(c2 * B)) << 64;
     c1 = divb(acc, &c0);
@@ -839,7 +865,7 @@ static void multiply_into(struct num r, struct num a, struct num b, long low,
   if (a.n <= 0 || b.n <= 0) return;
 
   n = a.n + b.n;
-  if (a.n > SMALL && b.n > SMALL && good_length(n, NULL, NULL) > maxlen) {
+  if (a.n > SMALL && b.n > SMALL && good_length(n, NULL, NULL) > longest()) {
     struct num hi, lo;
     if (a.n < b.n) { p = a; a = b; b = p; }
     hi = num_cut(a, a.e + a.n / 2);
@@ -999,7 +1025,7 @@ static struct num num_differ(struct num c, struct num a, struct num b, u64 m,
 
   if (a.n < b.n) { p = a; a = b; b = p; }
   if (b.n <= SMALL || n >= good_length(a.n + b.n, NULL, NULL) || a.n > n
-      || c.e < e || n > maxlen) {
+      || c.e < e || n > longest()) {
     p = num_mul(a, b, low - 1);
     if (m > 1) { r = num_times(p, m, low - 1); num_free(&p); p = r; }
     r = num_add(c, p, 1, neg, low);
@@ -1169,7 +1195,7 @@ static struct num divide(struct num *a, struct num *t, long c)
 
 struct split { struct num p, q, t; };
 
-enum { LEAF = 12, TASK = 1500, WIDE = 200000 };
+enum { LEAF = 12, JOBS = 64, GROVE = 5000000 };
 
 static struct split split_leaf(long a, long b)
 {
@@ -1237,87 +1263,132 @@ static struct split split_leaf(long a, long b)
   return r;
 }
 
-/* wp, wq and wt are how many limbs of P, Q and T are wanted; no P if 0 */
-static struct split split(long a, long b, long wp, long wq, long wt)
+/* how many limbs of P, Q and T are wanted; no P if p is 0 */
+struct want { long p, q, t; };
+
+/* What is wanted of the two halves, the first of them n terms long. The later
+ * terms are smaller by all the factors before, so fewer limbs of them count. */
+static void want_halves(struct want w, long n, struct want *x, struct want *y)
 {
-  struct split r, x, y;
+  long t = w.t - (long)((double)n * DIGITS_PER_TERM / LIMB) + 2;
+  if (t < 2) t = 2;
+  x->p = t > w.p ? t : w.p;
+  y->p = w.p;
+  x->q = y->q = w.q > w.t ? w.q : w.t;
+  x->t = w.t;
+  y->t = t;
+}
+
+/* puts the first n terms, x, and the ones after them, y, together */
+static struct split split_join(struct split x, struct split y, struct want w,
+                               long n)
+{
+  struct split r;
   struct num t1, t2;
-  long m = a + (b - a) / 2, wt2;
-  int task = b - a > TASK && omp_in_parallel();
+  struct want wx, wy;
 
-  if (b - a <= LEAF) return split_leaf(a, b);
-
-  /* the later terms are that much smaller, so fewer limbs of them count */
-  wt2 = wt - (long)((double)(m - a) * DIGITS_PER_TERM / LIMB) + 2;
-  if (wt2 < 2) wt2 = 2;
-#pragma omp task shared(x) if (task)
-  x = split(a, m, wt2 > wp ? wt2 : wp, wq > wt ? wq : wt, wt);
-#pragma omp task shared(y) if (task)
-  y = split(m, b, wp, wq > wt ? wq : wt, wt2);
-#pragma omp taskwait
-
+  want_halves(w, n, &wx, &wy);
   memset(&r, 0, sizeof r);
-#pragma omp task shared(r, x, y) if (task)
-  if (wp) r.p = num_mulw(x.p, y.p, wp);
-#pragma omp task shared(t2, x, y) if (task)
-  t2 = num_mulw(x.p, y.t, wt2);
-#pragma omp taskwait
-  num_free(&x.p);
+  if (w.p) r.p = num_mulw(x.p, y.p, w.p);
   num_free(&y.p);
+  t2 = num_mulw(x.p, y.t, wy.t);
+  num_free(&x.p);
   num_free(&y.t);
-#pragma omp task shared(r, x, y) if (task)
-  r.q = num_mulw(x.q, y.q, wq);
-#pragma omp task shared(t1, x, y) if (task)
-  t1 = num_mulw(x.t, y.q, wt);
-#pragma omp taskwait
+  r.q = num_mulw(x.q, y.q, w.q);
   num_free(&x.q);
+  t1 = num_mulw(x.t, y.q, w.t);
   num_free(&x.t);
   num_free(&y.q);
-  r.t = num_add(t1, t2, (m - a) & 1, NULL, top(t1) - wt - 1);
+  r.t = num_add(t1, t2, n & 1, NULL, top(t1) - w.t - 1);
   num_free(&t1);
   num_free(&t2);
   return r;
 }
 
-/* splits into halves one after the other while the products are long enough
- * to keep every core busy, and hands out the rest in tasks */
-static struct split split_wide(long a, long b, long wp, long wq, long wt)
+static struct split split(long a, long b, struct want w)
 {
-  struct split r, x, y;
-  struct num t1, t2;
-  long m = a + (b - a) / 2, wt2;
+  struct want wx, wy;
+  struct split x, y;
+  long n = (b - a) / 2;
 
-  if (b - a <= WIDE) {
-#pragma omp parallel
-#pragma omp single
-    r = split(a, b, wp, wq, wt);
-    return r;
+  if (b - a <= LEAF) return split_leaf(a, b);
+  want_halves(w, n, &wx, &wy);
+  x = split(a, a + n, wx);
+  y = split(a + n, b, wy);
+  return split_join(x, y, w, n);
+}
+
+/*
+ * A long stretch is halved a few times.  The small stretches that makes are
+ * done one on each core; the products that join them are long enough for all
+ * cores to work on one together.
+ */
+struct job { long a, b; struct want w; struct split done; };
+
+static void jobs_list(long a, long b, struct want w, int level,
+                      struct job **next)
+{
+  struct want wx, wy;
+  long n = (b - a) / 2;
+
+  if (level == 0) {
+    (*next)->a = a;
+    (*next)->b = b;
+    (*next)->w = w;
+    (*next)++;
+    return;
   }
-  wt2 = wt - (long)((double)(m - a) * DIGITS_PER_TERM / LIMB) + 2;
-  if (wt2 < 2) wt2 = 2;
-  x = split_wide(a, m, wt2 > wp ? wt2 : wp, wq > wt ? wq : wt, wt);
-  y = split_wide(m, b, wp, wq > wt ? wq : wt, wt2);
-  memset(&r, 0, sizeof r);
-  if (wp) r.p = num_mulw(x.p, y.p, wp);
-  num_free(&y.p);
-  t2 = num_mulw(x.p, y.t, wt2);
-  num_free(&x.p);
-  num_free(&y.t);
-  r.q = num_mulw(x.q, y.q, wq);
-  num_free(&x.q);
-  t1 = num_mulw(x.t, y.q, wt);
-  num_free(&x.t);
-  num_free(&y.q);
-  r.t = num_add(t1, t2, (m - a) & 1, NULL, top(t1) - wt - 1);
-  num_free(&t1);
-  num_free(&t2);
-  return r;
+  want_halves(w, n, &wx, &wy);
+  jobs_list(a, a + n, wx, level - 1, next);
+  jobs_list(a + n, b, wy, level - 1, next);
+}
+
+static struct split jobs_join(long a, long b, struct want w, int level,
+                              struct job **next)
+{
+  struct want wx, wy;
+  struct split x, y;
+  long n = (b - a) / 2;
+
+  if (level == 0) return (*next)++->done;
+  want_halves(w, n, &wx, &wy);
+  x = jobs_join(a, a + n, wx, level - 1, next);
+  y = jobs_join(a + n, b, wy, level - 1, next);
+  return split_join(x, y, w, n);
+}
+
+static struct split split_wide(long a, long b, struct want w)
+{
+  struct job jobs[JOBS], *next = jobs;
+  int level = 0, count, i;
+
+  if (b - a > GROVE) {
+    struct want wx, wy;
+    struct split x, y;
+    long n = (b - a) / 2;
+    want_halves(w, n, &wx, &wy);
+    x = split_wide(a, a + n, wx);
+    y = split_wide(a + n, b, wy);
+    return split_join(x, y, w, n);
+  }
+  while (1 << level < JOBS && (b - a) >> level > 2000) level++;
+  jobs_list(a, b, w, level, &next);
+  count = (int)(next - jobs);
+#pragma omp parallel for schedule(dynamic, 1)
+  for (i = 0; i < count; i++)
+    jobs[i].done = split(jobs[i].a, jobs[i].b, jobs[i].w);
+#ifdef __GLIBC__
+  malloc_trim(0);               /* what the threads kept for themselves */
+#endif
+  next = jobs;
+  return jobs_join(a, b, w, level, &next);
 }
 
 static struct num make_pi(long c)
 {
   long terms = (long)((double)c * LIMB / DIGITS_PER_TERM) + 3, up;
-  struct split s = split_wide(0, terms, 0, c + 3, c + 3);
+  struct want w = { 0, c + 3, c + 3 };
+  struct split s = split_wide(0, terms, w);
   struct num root, a;
   u64 ten = 1, v;
 
@@ -1428,7 +1499,6 @@ int main(int argc, char **argv)
   const size_t nf = sizeof functions / sizeof *functions;
   u64 digits = 32;
   struct num x;
-  double memory;
   long c;
   size_t i;
   int opt;
@@ -1465,18 +1535,14 @@ int main(int argc, char **argv)
   primes_init();
   c = (long)((digits - 1 + LIMB - 1) / LIMB) + 3;
 
-  /* a product takes four arrays of doubles as long as its transform */
   memory = (double)sysconf(_SC_PHYS_PAGES) * (double)sysconf(_SC_PAGESIZE);
-  memory = memory * 0.85 - (double)f->live * 8 * (double)c;
-  maxlen = memory > 0 ? (long)(memory / 32) : 0;
-#ifdef MAXLEN
-  maxlen = MAXLEN;              /* to try out the cutting in pieces */
+#ifdef MEMORY
+  memory = MEMORY;              /* to try out the cutting in pieces */
 #endif
-  if (maxlen < c / 8) {
+  memory *= 0.85;
+  shortest = c / 32 > 1L << 14 ? c / 32 : 1L << 14;
+  if (memory < 8 * (double)f->live * (double)c)
     fprintf(stderr, "digits: this may need more memory than there is\n");
-    maxlen = c / 8;
-  }
-  if (maxlen < 1L << 16) maxlen = 1L << 16;
 
   x = f->make(c);
   write_digits(x, digits);
