@@ -326,6 +326,14 @@ Banned facts never come back: ./factreview -k, which make check-facts
 runs, fails if the first paragraph of a banned fact is in
 doc/facts.txt or doc/facts-candidates.txt again.
 
+The letter cube
+---------------
+
+doc/letter-cube-spec.pdf puts the 26 letters on the 6 faces, 8 corners
+and 12 edges of a cube, on the 26 small cubes of a 3x3x3 block without
+its middle, and on the 26 faces of a rhombicuboctahedron, by one rule.
+png/letter-cube-spec/page-1.png to page-7.png are its pages, 1669 x 2160.
+
 The movie
 ---------
 
