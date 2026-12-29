@@ -579,6 +579,28 @@ come back.
    appear is 68, at position 606, and of the 1000 strings of three, 483
    at position 8554.
 
+59. 26 is the largest number that needs six hexagonal numbers to add up
+    to it: 26 = 1 + 1 + 6 + 6 + 6 + 6. The only other one is 11 = 1 + 1 +
+    1 + 1 + 1 + 6, and no number needs more than six.
+
+   The hexagonal numbers k (2k - 1) are 1, 6, 15, 28, 45, 66, ...: the
+   dots in k nested hexagons that share a corner. One part of a sum for
+   26 has to be 1, 6 or 15, and what is left is 25, 20 or 11. The first
+   two need five more and 11 needs six, so 26 cannot do with five, and
+   the sum above is the only one with six. Legendre proved in 1830 that
+   four are enough for every number above 1791, so trying every number up
+   to there settles it (sources: MathWorld, Hexagonal Number; Guy,
+   American Mathematical Monthly 101, 1994).
+
+60. 26 is one of only 13 numbers that four hexagonal numbers cannot add
+    up to: 5, 10, 11, 20, 25, 26, 38, 39, 54, 65, 70, 114 and 130.
+
+   Every other positive number is a sum of at most four. Of the 13, 11
+   and 26 need six (fact 59) and the rest need five, such as 130 = 6 + 15
+   + 15 + 28 + 66. The list is complete, again because four are always
+   enough above 1791 (sources: MathWorld, Hexagonal Number; OEIS
+   A007527).
+
 
 26 in the OEIS
 ==============
@@ -615,3 +637,5 @@ Sequences the facts above already cite:
    A071062   the 26 minimal primes (fact 49)
    A000670   the Fubini numbers, where 2 x 13 = 26 (fact 55)
    A000796   the digits of pi (facts 56 to 58)
+   A007527   the 13 numbers that are not a sum of 4 hexagonal numbers
+             (facts 59 and 60)
