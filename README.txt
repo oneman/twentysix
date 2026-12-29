@@ -72,6 +72,31 @@ memory and a few seconds even at 2^32. The counts are
 
 and the full list up to 2^32 is about 2.2 GB of text.
 
+The last three
+--------------
+
+last3 tests the last three of the 2600 known minimal primes in base 21,
+the only ones too long to have been proven prime here:
+
+    A^1631 6FK        1634 digits (A 1631 times, then 6FK)
+    4 0^47333 9G      47336 digits
+    C F^479147 0K     479150 digits
+
+    make last3
+    ./last3                   all three, the shortest first
+    ./last3 2                 only the second
+    ./last3 'G 0^500 FK'      any base 21 number with one run in it
+    ./last3 -a 7 1            to base 7 instead of 5
+    ./last3 -c                check it on numbers with known answers
+
+It is the strong probable prime test (Miller-Rabin), so "composite" is
+certain and "probable prime" is all but certain, not a proof. It needs no
+libraries, only a C compiler with OpenMP. On 4 cores the three take 0.1
+seconds, 20 seconds and roughly half an hour.
+
+A long run saves its place every minute, so after ctrl-c the same command
+goes on from where it was.
+
 Proper words
 ------------
 
