@@ -85,12 +85,13 @@ the only ones too long to have been proven prime here:
     make last3
     ./last3                   all three, the shortest first
     ./last3 2                 only the second
-    ./last3 'G 0^500 FK'      any base 21 number with one run in it
+    ./last3 'G 0^500 FK'      most base 21 numbers with one run
     ./last3 -a 7 1            to base 7 instead of 5
     ./last3 -c                check it on numbers with known answers
 
 It is the strong probable prime test (Miller-Rabin), so "composite" is
-certain and "probable prime" is all but certain, not a proof. It needs no
+certain and "probable prime" is all but certain, not a proof. All three
+are probable primes. It needs no
 libraries, only a C compiler with OpenMP. On 4 cores the three take 0.1
 seconds, 20 seconds and roughly half an hour.
 
