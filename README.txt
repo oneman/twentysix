@@ -116,8 +116,12 @@ with OpenMP, and is quick on processors with fused multiply-add (most
 since 2013). On 4 cores and 16 GB of memory:
 
     digits           pi            phi, sqrt26
-    10,000,000       3 seconds     under a second
-    100,000,000      40 seconds    about a second
+    10,000,000       2 seconds     under a second
+    100,000,000      25 seconds    about a second
+    2^32             50 minutes    about a minute
+
+2^32 digits of pi used 13.6 GB. With less memory, long products are cut
+in pieces, which takes longer.
 
 Proper words
 ------------
