@@ -16,8 +16,9 @@
  *              of the gap.
  *   multiples  a multiple of 26 of 2 to 5 digits, 52 to 99996. Zeros in
  *              front do not count: 052 is only 52. They may overlap.
- *   indexes    digits that spell the index they start at, the index they end
- *              at, or the index right after them
+ *   indexes    digits that spell an index they are at: the one they start
+ *              at, the one they end at or one they cross in between, like
+ *              the 360 at 359-361 in pi; or the index right after them
  *   firsts     the first time each digit comes, the first double digit and
  *              each longer run of one digit, and the first 2, 3, 4 and 5
  *              digits to come a second time. When a first is at an index
@@ -77,7 +78,7 @@ struct state {
   uint64_t tail;                /* the last 18 digits */
   uint64_t width;               /* 10^(number of digits in n) */
   int nwidth;                   /* number of digits in n */
-  uint32_t last5;
+  uint32_t last5, n5;           /* the last 5 digits, and those of n */
 
   uint64_t count26;             /* how many 26, and where they end */
   uint64_t first, last, no26;   /* the first, the last, the 26th */
@@ -90,7 +91,7 @@ struct state {
   uint64_t joined_head;         /* with a quotient the stream begins with */
 
   uint64_t by_len[MAXLEN + 1];  /* multiples by length, 26 included */
-  uint64_t starts, stops, nexts; /* indexes spelled, by where they are */
+  uint64_t starts, crossed, stops, nexts; /* indexes spelled, by place */
   unsigned char seen[MULTIPLES + 1];
   uint32_t nseen;
   uint64_t all_at;              /* index at which all had been seen */
@@ -108,7 +109,10 @@ static uint64_t place[MAXLEN + 1][LIMIT];
 /* what is complete at the current index */
 struct hit {
   int lens;                     /* bits as in ends[] */
-  int start, stop, next;        /* lengths of the indexes spelled */
+  int next;                     /* length of the index after, if spelled */
+  int len, back;                /* length of an index spelled by the digits
+                                   that are at it, 0 if none, and how many
+                                   digits before the last one it is */
   int is26, again, record;
   uint64_t since, gap, gapsum;
   int newfirsts;
@@ -204,18 +208,26 @@ static void find_firsts(struct state *s, unsigned d, struct hit *h)
       }
 }
 
-/* the digits that end here and spell the index they start at: as many as
- * the index they end at has, or one less just after a power of ten */
-static int spells_start(const struct state *s)
+/* Do the digits that end here spell the index of one of them? They are as
+ * many as the index n has, or one less just after a power of ten. */
+static void spells_index(const struct state *s, struct hit *h)
 {
-  uint64_t start = s->n - (uint64_t)s->nwidth + 1;
+  uint64_t power = s->width;
+  int k;
 
-  if (start >= s->width / 10)
-    return s->tail % 10 == start % 10 && s->tail % s->width == start
-           ? s->nwidth : 0;
-  start++;
-  return start < s->width / 10 && s->tail % (s->width / 10) == start
-         ? s->nwidth - 1 : 0;
+  h->len = h->back = 0;
+  /* the last five digits settle nearly all, once an index has five */
+  if (s->nwidth > MAXLEN + 1 &&
+      (s->n5 + LIMIT - s->last5) % LIMIT >= (uint32_t)s->nwidth)
+    return;
+  for (k = s->nwidth; k >= s->nwidth - 1 && k > 0; k--, power /= 10) {
+    uint64_t v = s->tail % power;
+    if (v >= power / 10 && v <= s->n && s->n - v < (uint64_t)k) {
+      h->len = k;
+      h->back = (int)(s->n - v);
+      return;
+    }
+  }
 }
 
 /* take one digit; returns whether it completes anything */
@@ -228,6 +240,7 @@ static int feed(struct state *s, unsigned d, struct hit *h)
   s->sum += d;
   s->tail = s->tail % TAIL * 10 + d;
   s->last5 = s->last5 % (LIMIT / 10) * 10 + d;
+  s->n5 = s->n5 == LIMIT - 1 ? 0 : s->n5 + 1;
   if (s->n == s->width) {
     s->width *= 10;
     s->nwidth++;
@@ -239,15 +252,17 @@ static int feed(struct state *s, unsigned d, struct hit *h)
   h->newfirsts = 0;
   find_firsts(s, d, h);
   /* the last digit first, it settles nine out of ten */
-  h->stop = d == s->n % 10 && s->tail % s->width == s->n ? s->nwidth : 0;
   h->next = before % 10 == s->n % 10 && before % s->width == s->n
             ? s->nwidth : 0;
-  h->start = spells_start(s);
-  if (!h->lens && !h->stop && !h->next && !h->start && !h->newfirsts)
+  spells_index(s, h);
+  if (!h->lens && !h->len && !h->next && !h->newfirsts)
     return 0;
 
-  s->starts += h->start != 0;
-  s->stops += h->stop != 0;
+  if (h->len) {                 /* a single digit starts and ends at it */
+    s->starts += h->back == h->len - 1;
+    s->stops += h->back == 0;
+    s->crossed += h->back && h->back < h->len - 1;
+  }
   s->nexts += h->next != 0;
   for (k = 2; k <= MAXLEN; k++)
     if (h->lens >> k & 1) {
@@ -405,10 +420,21 @@ static void put_first(const struct state *s, const struct first *f)
   putchar('\n');
 }
 
-static void put_index(uint64_t end, int len, uint64_t value, const char *what)
+static void put_index(uint64_t end, int len, uint64_t value)
 {
   put_range(end - (uint64_t)len + 1, end);
-  printf(": %" PRIu64 " = the index %s\n", value, what);
+  printf(": %" PRIu64 " = the index ", value);
+  if (value > end)
+    printf("right after it");
+  else if (len == 1)
+    printf("it is at");
+  else if (value == end)
+    printf("it ends at");
+  else if (end - value == (uint64_t)len - 1)
+    printf("it starts at");
+  else
+    printf("it crosses with digit %d of %d", len - (int)(end - value), len);
+  putchar('\n');
 }
 
 static void show26(const struct state *s, const struct hit *h)
@@ -433,7 +459,7 @@ static void show(const struct state *s, const struct hit *h, int multiples)
   int k;
 
   if (h->next)
-    put_index(s->n - 1, h->next, s->n, "right after it");
+    put_index(s->n - 1, h->next, s->n);
   if (h->is26)
     show26(s, h);
   for (k = 2; multiples && k <= MAXLEN; k++)
@@ -444,11 +470,8 @@ static void show(const struct state *s, const struct hit *h, int multiples)
       put_joined(s, s->n - (uint64_t)k + 1, s->n, v);
       putchar('\n');
     }
-  if (h->start)
-    put_index(s->n, h->start, s->n - (uint64_t)h->start + 1,
-              h->start == 1 ? "it is at" : "it starts at");
-  if (h->stop > 1)
-    put_index(s->n, h->stop, s->n, "it ends at");
+  if (h->len)
+    put_index(s->n, h->len, s->n - (uint64_t)h->back);
   for (k = s->nfirsts - h->newfirsts; k < s->nfirsts; k++)
     put_first(s, &s->firsts[k]);
 }
@@ -462,7 +485,7 @@ static double expected(uint64_t n, int k, double choices)
 
 static void summary(const struct state *s)
 {
-  double e = 0, lo, p;
+  double e = 0, crossing = 0, lo, p;
   uint32_t m;
   int k;
 
@@ -512,13 +535,18 @@ static void summary(const struct state *s)
   }
 
   /* an index of k digits is spelled with probability 1 in 10^k */
-  for (lo = 1, p = 0.1; lo <= (double)s->n; lo *= 10, p /= 10) {
+  for (k = 1, lo = 1, p = 0.1; lo <= (double)s->n; k++, lo *= 10, p /= 10) {
     double hi = lo * 10 - 1;
-    e += ((hi < (double)s->n ? hi : (double)s->n) - lo + 1) * p;
+    double one = ((hi < (double)s->n ? hi : (double)s->n) - lo + 1) * p;
+    e += one;
+    if (k > 2)
+      crossing += one * (k - 2);
   }
   printf("indexes        spelled where they start %" PRIu64 ", where they end %"
-         PRIu64 ", right before %" PRIu64 ", %.1f of each expected\n",
-         s->starts, s->stops, s->nexts, e);
+         PRIu64 ", right before %" PRIu64 ", %.1f of each expected\n"
+         "               crossed by the digits that spell them %" PRIu64
+         ", %.1f expected\n",
+         s->starts, s->stops, s->nexts, e, s->crossed, crossing);
 
   puts("firsts");
   for (k = 0; k < s->nfirsts; k++) {
@@ -545,7 +573,7 @@ static int ends_with(const char *text, size_t n, const char *what)
   return k <= n && !memcmp(text + n - k, what, k);
 }
 
-static int check_text(const char *text, size_t len)
+static int check_text(const char *text, size_t size)
 {
   static struct state s;
   struct hit h;
@@ -553,9 +581,9 @@ static int check_text(const char *text, size_t len)
   size_t n, i, last = 0;
 
   setup(&s);
-  for (n = 1; n <= len; n++) {
+  for (n = 1; n <= size; n++) {
     int any = feed(&s, (unsigned)(text[n - 1] - '0'), &h);
-    int lens = 0, start = 0, stop, next, is26, k, m;
+    int lens = 0, len = 0, back = 0, next, is26, k, b, m;
 
     for (m = 1; m <= MULTIPLES; m++) {
       sprintf(num, "%d", 26 * m);
@@ -563,18 +591,20 @@ static int check_text(const char *text, size_t len)
         lens |= 1 << strlen(num);
     }
     sprintf(num, "%lu", (unsigned long)n);
-    stop = ends_with(text, n, num) ? (int)strlen(num) : 0;
     next = ends_with(text, n - 1, num) ? (int)strlen(num) : 0;
     for (k = 1; k <= 5 && (size_t)k <= n; k++)
-      if (sprintf(num, "%lu", (unsigned long)(n - (size_t)k + 1)) == k &&
-          ends_with(text, n, num))
-        start = k;
+      for (b = 0; b < k; b++)
+        if (sprintf(num, "%lu", (unsigned long)(n - (size_t)b)) == k &&
+            ends_with(text, n, num)) {
+          len = k;
+          back = b;
+        }
     is26 = ends_with(text, n, "26");
-    if (any != (lens || start || stop || next || h.newfirsts))
+    if (any != (lens || len || next || h.newfirsts))
       goto bad;
     if (!any)
       continue;
-    if (h.lens != lens || h.start != start || h.stop != stop ||
+    if (h.lens != lens || h.len != len || h.back != back ||
         h.next != next || h.is26 != is26 ||
         h.again != (is26 && last))
       goto bad;

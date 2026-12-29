@@ -146,6 +146,7 @@ find starts and the one where it ends. In pi:
     33: 0 = the first 0, the last of the ten digits to come, 33 is also
         the first double digit
     49-50: 51 = the index right after it
+    359-361: 360 = the index it crosses with digit 2 of 3
 
 (the long lines are not really broken).
 
@@ -154,8 +155,8 @@ find starts and the one where it ends. In pi:
                 and the digital sum of the gap
     joined      the start and end written as one number, when that is a
                 multiple of the digits found there: 7-8 is 78 = 3 x 26
-    indexes     digits that spell the index they start at, the index they
-                end at, or the index right after them
+    indexes     digits that spell an index they are at, whether they start
+                at it, end at it or cross it, or the index right after them
     firsts      the first of each digit, the first double digit and each
                 longer run, the first 2 to 5 digits to come a second time,
                 and when the index of one is the value of another
