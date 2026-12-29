@@ -202,7 +202,7 @@ a single letter, or the length 2-25 of the proper word at str.
 Facts about 26
 --------------
 
-doc/facts.txt lists 60 facts about 26. Each fact N comes with a program
+doc/facts.txt lists 61 facts about 26. Each fact N comes with a program
 that shows it as text (src/factNN.c) and one that shows it in an X window
 through xcb (src/factNNx.c):
 
@@ -271,10 +271,11 @@ through xcb (src/factNNx.c):
     ./fact58  ./fact58x       pi's first 0 is at position 33
     ./fact59  ./fact59x       26 is the last number to need six hexagonal numbers
     ./fact60  ./fact60x       one of 13 that four hexagonal numbers cannot make
+    ./fact61  ./fact61x       the first two 26s in pi are at 7 and 22: 22/7
 
 fact01 N and fact01x N show the first prime gap of size N instead, and
 fact02 N and fact02x N the sum of the first N odd primes, and fact03 N
-and fact03x N the Nth semiprime. Facts 4 to 60 that take a number:
+and fact03x N the Nth semiprime. Facts 4 to 61 that take a number:
 
     fact04 N   search up to N instead of 10^7 (to 10^18)
     fact05 N   the divisors, sigma, aliquot sum, kind and phi of N
@@ -327,8 +328,9 @@ and fact03x N the Nth semiprime. Facts 4 to 60 that take a number:
     fact58 N   the last string of N digits to appear in pi (1 to 3)
     fact59 N   the shortest sums of hexagonal numbers for N (to 10^6)
     fact60 N   the numbers up to N that need more than four (to 10^6)
+    fact61 N   the pair of digits whose ratio is Nth closest to pi (1 to 100)
 
-The window programs fact30x to fact60x take the same N where it fits
+The window programs fact30x to fact61x take the same N where it fits
 (fact41x, fact42x and fact43x as above, fact44x the Nth window, fact45x
 the k to write out, fact46x the step, fact48x the Nth such number,
 fact49x the first prime from N made of 0 1 4 6 8 9, fact54x 10 x N
