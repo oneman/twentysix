@@ -25,7 +25,7 @@ FACTSX = fact01x fact02x fact03x $(NEWFACTSX)
 XCB_CFLAGS := $(shell pkg-config --cflags xcb)
 XCB_LIBS   := $(shell pkg-config --libs xcb)
 
-all: twentysix telephone primes last3 digits proper facts reel factreview
+all: twentysix telephone primes last3 digits find26 proper facts reel factreview
 	./twentysix .
 
 twentysix: src/twentysix.c src/png.c src/png.h src/font.h src/gui_font.h src/letters.h
@@ -54,6 +54,9 @@ DIGITS_CFLAGS = -O3 -march=native -fopenmp -ffp-contract=off \
 
 digits: src/digits.c
 	$(CC) $(CFLAGS) $(DIGITS_CFLAGS) -o $@ src/digits.c -lm
+
+find26: src/find26.c
+	$(CC) $(CFLAGS) -o $@ src/find26.c
 
 proper: src/proper.c src/isword.c src/isword.h
 	$(CC) $(CFLAGS) -o $@ src/proper.c src/isword.c
@@ -109,9 +112,10 @@ factreview: src/factreview.c
 movie: facts reel
 	sh tools/movie.sh
 
-check: telephone proper check-facts
+check: telephone proper find26 check-facts
 	./telephone -c
 	./proper -c
+	./find26 -c
 
 # check every fact, and that no banned fact is back; needs no X, PipeWire or zlib
 check-facts: $(FACTS) factreview
@@ -119,6 +123,6 @@ check-facts: $(FACTS) factreview
 	./factreview -k
 
 clean:
-	rm -f twentysix telephone primes last3 digits proper reel factreview $(FACTS) $(FACTSX) src/table.h
+	rm -f twentysix telephone primes last3 digits find26 proper reel factreview $(FACTS) $(FACTSX) src/table.h
 
 .PHONY: all facts movie check check-facts clean

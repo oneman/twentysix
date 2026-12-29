@@ -6,6 +6,7 @@ last3
 last3-*.save
 last3-*.save.new
 digits
+find26
 proper
 fact[0-9][0-9]
 fact[0-9][0-9]x
