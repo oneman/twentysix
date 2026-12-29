@@ -1,5 +1,5 @@
-/* pi.h - the digits of pi, for facts 56 to 58, and some
- * searches in them.
+/* pi.h - the digits of pi, for facts 56 to 58 and 61, and
+ * some searches in them.
  *
  * pi_digits(d, n) writes the first n digits of pi into d as the numbers
  * 0 to 9, the leading 3 first: d[0] = 3, d[1] = 1, d[2] = 4, ... so d[k]
@@ -76,6 +76,22 @@ static inline int pi_firstrun(const unsigned char *p, int n, int len)
     if (k == len) return i;
   }
   return 0;
+}
+
+/* for the strings of len digits, with values v from 0 to 10^len - 1:
+ * first[v] and second[v] = where the first and second copies start, 0 if
+ * not by n. Returns how many came twice. len is 1 to 4. */
+static inline int pi_twice(const unsigned char *p, int n, int len, int *first, int *second)
+{
+  int i, k, v, m = 1, seen = 0;
+  for (k = 0; k < len; k++) m *= 10;
+  for (v = 0; v < m; v++) first[v] = second[v] = 0;
+  for (i = 1; i + len - 1 <= n; i++) {
+    for (v = 0, k = 0; k < len; k++) v = v * 10 + p[i + k];
+    if (!first[v]) first[v] = i;
+    else if (!second[v]) { second[v] = i; seen++; }
+  }
+  return seen;
 }
 
 /* first[v] = where the string of len digits with value v (0 to 10^len - 1)

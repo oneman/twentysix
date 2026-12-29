@@ -549,8 +549,8 @@ come back.
     3.14159265358979323846264..., 26 is at positions 7-8 and again at
     22-23, and no other pair of digits comes round twice so soon.
 
-   Positions in facts 56 to 58 count the 3 as position 1, so these are
-   decimal places 6-7 and 21-22. The 21 pairs that start at positions 1
+   Positions in facts 56 to 58 and 61 count the 3 as position 1, so these
+   are decimal places 6-7 and 21-22. The 21 pairs that start at positions 1
    to 21 (31 14 41 15 59 92 26 65 ... 46 62) are all different, and the
    one at 22 is 26 again. Single digits repeat sooner (the 1s at
    positions 2 and 4); the first three digits to come round twice are
@@ -601,6 +601,19 @@ come back.
    enough above 1791 (sources: MathWorld, Hexagonal Number; OEIS
    A007527).
 
+61. The first and second 26 in pi start at positions 7 and 22 (fact 56),
+    and 22/7 is the first approximation of pi after 3 itself.
+
+   22/7 = 3.142857..., and no fraction with a denominator up to 56 is
+   closer to pi. Of the 100 pairs of digits 26 is the only one whose
+   second position divided by its first comes near it: the next closest
+   is 64, at positions 23 and 70, which gives 3.043. The pair 97, at 13
+   and 39, gives exactly 3. In the first million digits no other string
+   of 1 to 6 digits has its first two positions in the ratio 22/7, and
+   none has 333/106 or 355/113, the next two of these fractions for pi.
+   It takes the 3 as position 1: by decimal places the 26s are at 6 and
+   21, and 21/6 is 3.5.
+
 
 26 in the OEIS
 ==============
@@ -636,6 +649,6 @@ Sequences the facts above already cite:
 
    A071062   the 26 minimal primes (fact 49)
    A000670   the Fubini numbers, where 2 x 13 = 26 (fact 55)
-   A000796   the digits of pi (facts 56 to 58)
+   A000796   the digits of pi (facts 56 to 58 and 61)
    A007527   the 13 numbers that are not a sum of 4 hexagonal numbers
              (facts 59 and 60)
